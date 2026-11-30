@@ -737,3 +737,46 @@ Persistencia
 ```
 
 El proyecto está preparado para demostrar el flujo completo de integración requerido en el EC2.
+
+
+## EC4 · Preparación de API para despliegue
+
+La API Express de PetPass permite utilizar un puerto dinámico mediante la variable de entorno `PORT`.
+
+Cuando esta variable no está definida, el servidor utiliza el puerto local `3000`.
+
+### Ejecución con un puerto personalizado
+
+Desde la carpeta `backend`, ejecutar en PowerShell:
+
+```powershell
+$env:PORT = '4000'
+npm start
+```
+
+Para comprobar que la API funciona, acceder a:
+
+http://localhost:4000/api/health
+
+### Regresar al puerto local 3000
+
+Detener el servidor con `Ctrl + C` y ejecutar:
+
+```powershell
+Remove-Item Env:PORT -ErrorAction SilentlyContinue
+npm start
+```
+
+La API volverá a utilizar el puerto `3000`.
+
+### Versión de Node.js
+
+El backend utiliza `node:sqlite`, por lo que se ha configurado Node.js `24.x` en `backend/package.json`.
+
+### Estado del despliegue
+
+La API ha sido preparada y probada localmente para su futura publicación en Render.
+
+**Importante:** la publicación de la API corresponde a la Parte 3 de EC4. Todavía no existe una URL pública de producción.
+
+Las pruebas y verificaciones técnicas están documentadas en `docs/ec4/PARTE2_BACKEND_RENDER.md`.
