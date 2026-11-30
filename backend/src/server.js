@@ -8,9 +8,10 @@ import medicalRecordsRouter, {
 } from './routes/medicalRecords.routes.js'
 import placesRouter from './routes/places.routes.js'
 import alertsRouter from './routes/alerts.routes.js'
+import process from 'node:process'
 
 const app = express()
-const PORT = 3000
+const PORT = process.env.PORT || 3000
 
 // Habilitar CORS para PetPass Mobile
 app.use(cors())
