@@ -7,6 +7,7 @@ import FormField from '../components/FormField/FormField.jsx';
 import Button from '../components/Button/Button.jsx';
 import ConfirmationModal from '../components/ConfirmationModal/ConfirmationModal.jsx';
 
+import { apiFetch } from '../utils/apiFetch.js';
 import './PetsPage.css';
 
 const EMPTY_EDIT_FORM = {
@@ -48,7 +49,7 @@ function PetsPage() {
       setError('');
 
       try {
-        const response = await fetch('/api/mascotas');
+        const response = await apiFetch('/api/mascotas');
 
         const data = await response.json();
 
@@ -147,7 +148,7 @@ function PetsPage() {
     setActionError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/mascotas/${selectedPet.id}`,
         {
           method: 'PUT',
@@ -208,7 +209,7 @@ function PetsPage() {
     setActionError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/mascotas/${selectedPet.id}`,
         {
           method: 'DELETE',

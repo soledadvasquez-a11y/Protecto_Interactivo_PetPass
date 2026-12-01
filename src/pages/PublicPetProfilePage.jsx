@@ -5,6 +5,7 @@ import Button from '../components/Button/Button.jsx';
 import AlertModal from '../components/AlertModal/AlertModal.jsx';
 import DecorativeConfetti from '../components/decorative/DecorativeConfetti.jsx';
 
+import { apiFetch } from '../utils/apiFetch.js';
 import './PublicPetProfilePage.css';
 
 function PublicPetProfilePage() {
@@ -26,7 +27,7 @@ function PublicPetProfilePage() {
       setError('');
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/mascotas/${id}`
         );
 

@@ -775,11 +775,12 @@ El backend utiliza `node:sqlite`, por lo que se ha configurado Node.js `24.x` en
 
 ### Estado del despliegue
 
-La API ha sido preparada y probada localmente para su futura publicación en Render.
+La API Express fue preparada y validada localmente durante la Parte 2 de EC4, a cargo de Soledad. Posteriormente, Daniel completó su publicación en Render durante la Parte 3.
 
-**Importante:** la publicación de la API corresponde a la Parte 3 de EC4. Todavía no existe una URL pública de producción.
+**Estado actual:** la API pública de demostración está disponible en `https://petpass-la-paz-api.onrender.com`. La publicación del frontend React + Vite corresponde a la Parte 4 de EC4 y se encuentra en proceso.
 
-Las pruebas y verificaciones técnicas están documentadas en `docs/ec4/PARTE2_BACKEND_RENDER.md`.
+Las verificaciones de preparación del backend están documentadas en `docs/ec4/PARTE2_BACKEND_RENDER.md`, mientras que las evidencias de despliegue y pruebas de la API pública se encuentran en `docs/ec4/PARTE3_API_RENDER.md`.
+
 
 ## EC4 · API pública de demostración
 

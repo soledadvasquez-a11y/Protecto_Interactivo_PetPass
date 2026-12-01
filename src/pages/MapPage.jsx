@@ -9,7 +9,7 @@ import MapMarker from '../components/MapMarker/MapMarker.jsx';
 import PlaceCard from '../components/PlaceCard/PlaceCard.jsx';
 
 import mapBackground from '../assets/map-background.svg';
-
+import { apiFetch } from '../utils/apiFetch.js';
 import './MapPage.css';
 
 const CATEGORIES = [
@@ -81,7 +81,7 @@ function MapPage() {
         : '/api/lugares';
 
       try {
-        const response = await fetch(url);
+        const response = await apiFetch(url);
         const data = await response.json();
 
         if (response.ok) {

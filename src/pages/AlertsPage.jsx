@@ -9,6 +9,7 @@ import FormField from '../components/FormField/FormField.jsx';
 import Button from '../components/Button/Button.jsx';
 import DecorativeConfetti from '../components/decorative/DecorativeConfetti.jsx';
 
+import { apiFetch } from '../utils/apiFetch.js';
 import './AlertsPage.css';
 
 const FILTERS = [
@@ -108,8 +109,8 @@ function AlertsPage() {
       try {
         const [alertsResponse, petsResponse] =
           await Promise.all([
-            fetch('/api/alertas'),
-            fetch('/api/mascotas'),
+            apiFetch('/api/alertas'),
+            apiFetch('/api/mascotas'),
           ]);
 
         const [alertsData, petsData] =
@@ -287,7 +288,7 @@ function AlertsPage() {
     setActionError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         '/api/alertas',
         {
           method: 'POST',
@@ -329,7 +330,7 @@ function AlertsPage() {
     setActionError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/alertas/${alertId}`,
         {
           method: 'PUT',

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import FormField from '../components/FormField/FormField.jsx';
 import Button from '../components/Button/Button.jsx';
 import DecorativeConfetti from '../components/decorative/DecorativeConfetti.jsx';
-
+import { apiFetch } from '../utils/apiFetch.js';
 import './RegisterPetPage.css';
 
 const EMPTY_FORM = {
@@ -48,7 +48,7 @@ function RegisterPetPage() {
     setError('');
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         '/api/mascotas',
         {
           method: 'POST',

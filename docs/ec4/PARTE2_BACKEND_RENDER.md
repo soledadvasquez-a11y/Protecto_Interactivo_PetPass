@@ -83,3 +83,69 @@ No se modificaron controladores, rutas de la API, tablas SQLite, archivos del fr
 Preparación del backend implementada y pruebas principales completadas.
 
 **Pendiente para cerrar la Parte 2:** confirmar R2-10, ejecutar las validaciones finales, actualizar README, crear el commit y fusionar el Pull Request después de la revisión del equipo.
+
+
+---
+
+## 8. Anexo de cierre · Verificaciones complementarias
+
+**Responsable de las verificaciones posteriores:** Heidy
+**Contexto:** cierre documental realizado durante la Parte 4 de EC4.
+
+Este anexo actualiza el estado de las verificaciones que quedaron pendientes al momento de elaborar el documento original de la Parte 2. Se conservan los resultados iniciales registrados por Soledad.
+
+### 8.1. Verificación complementaria R2-10
+
+**Estado actualizado: PASA.**
+
+Se comprobó el comportamiento del backend cuando no se define la variable de entorno `PORT`.
+
+Resultados:
+
+- Se eliminó la variable `PORT` de la sesión de PowerShell.
+- `Test-Path Env:PORT` devolvió `False`.
+- `npm start` inició Express utilizando el puerto 3000.
+- `GET http://localhost:3000/api/health` respondió HTTP 200.
+- El cuerpo de la respuesta fue `{"status":"ok"}`.
+
+Estas comprobaciones fueron realizadas posteriormente por Heidy.
+
+### 8.2. Validaciones adicionales
+
+**ESLint: PASA.**
+
+Se ejecutó `npm run lint` sin errores.
+
+**Compilación: PASA.**
+
+Se ejecutó `npm run build` correctamente mediante Vite.
+
+Las validaciones fueron comprobadas durante el cierre de la Parte 2 y nuevamente durante la preparación del frontend para la Parte 4.
+
+### 8.3. Integración en GitHub
+
+La preparación del backend fue integrada correctamente en la rama `main` mediante:
+
+- **PR #77:** preparación del backend para Render.
+- **Commit de merge:** `f3324d9`.
+
+Posteriormente, Daniel completó la publicación pública de la API:
+
+- **PR #78:** documentación y publicación de la API en Render.
+- **Commit de merge:** `1c8f4ff`.
+- **URL pública:** https://petpass-la-paz-api.onrender.com
+- **Endpoint de comprobación:** `/api/health`.
+
+La API pública respondió correctamente a las verificaciones realizadas durante la Parte 4.
+
+### 8.4. Estado actualizado de la Parte 2
+
+**PARTE 2 COMPLETADA Y FUSIONADA A MAIN.**
+
+Las verificaciones inicialmente pendientes fueron completadas y documentadas posteriormente.
+
+Este anexo complementa la evidencia original de Soledad, sin atribuirle las pruebas posteriores realizadas por Heidy.
+
+La publicación de la API está documentada en `docs/ec4/PARTE3_API_RENDER.md`.
+
+La publicación del frontend React + Vite corresponde a la Parte 4 de EC4.
