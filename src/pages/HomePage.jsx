@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import PetCard from '../components/PetCard/PetCard.jsx';
+import { apiFetch } from '../utils/apiFetch.js';
 
 import './HomePage.css';
 
@@ -45,7 +46,7 @@ function HomePage() {
       setError('');
 
       try {
-        const response = await fetch('/api/mascotas');
+        const response = await apiFetch('/api/mascotas');
         const data = await response.json();
 
         if (response.ok) {

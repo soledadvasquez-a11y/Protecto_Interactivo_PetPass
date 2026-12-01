@@ -11,6 +11,7 @@ import MedicalRecordCard from '../components/MedicalRecordCard/MedicalRecordCard
 import FormField from '../components/FormField/FormField.jsx';
 import Button from '../components/Button/Button.jsx';
 
+import { apiFetch } from '../utils/apiFetch.js';
 import './MedicalHistoryPage.css';
 
 const EMPTY_MEDICAL_FORM = {
@@ -93,7 +94,7 @@ function MedicalHistoryPage() {
       setError('');
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/mascotas/${id}/historial`
         );
 
@@ -208,7 +209,7 @@ function MedicalHistoryPage() {
         ? `/api/historial/${editingRecordId}`
         : `/api/mascotas/${id}/historial`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',

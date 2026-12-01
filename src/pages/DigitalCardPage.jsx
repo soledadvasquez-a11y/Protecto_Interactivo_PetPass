@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button/Button.jsx';
+import { apiFetch } from '../utils/apiFetch.js';
 import './DigitalCardPage.css';
 
 function DigitalCardPage() {
@@ -15,7 +16,7 @@ function DigitalCardPage() {
       setLoading(true);
       setError('');
       try {
-        const response = await fetch(`/api/mascotas/${id}`);
+        const response = await apiFetch(`/api/mascotas/${id}`);
         const data = await response.json();
         
         if (response.ok) {
