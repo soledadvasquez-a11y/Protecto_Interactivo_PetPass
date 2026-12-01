@@ -777,7 +777,9 @@ El backend utiliza `node:sqlite`, por lo que se ha configurado Node.js `24.x` en
 
 La API Express fue preparada y validada localmente durante la Parte 2 de EC4, a cargo de Soledad. Posteriormente, Daniel completó su publicación en Render durante la Parte 3.
 
-**Estado actual:** la API pública de demostración está disponible en `https://petpass-la-paz-api.onrender.com`. La publicación del frontend React + Vite corresponde a la Parte 4 de EC4 y se encuentra en proceso.
+
+**Estado actual:** la API pública de demostración está disponible en `https://petpass-la-paz-api.onrender.com`. El frontend React + Vite también fue publicado correctamente en Render durante la Parte 4 de EC4 y está disponible en `https://petpass-la-paz-web.onrender.com/`.
+
 
 Las verificaciones de preparación del backend están documentadas en `docs/ec4/PARTE2_BACKEND_RENDER.md`, mientras que las evidencias de despliegue y pruebas de la API pública se encuentran en `docs/ec4/PARTE3_API_RENDER.md`.
 
@@ -800,3 +802,44 @@ no es un servicio apto para datos personales de producción.
 
 Para los resultados y comprobaciones de EC4 consultar:
 `docs/ec4/PARTE3_API_RENDER.md`.
+
+
+## EC4 · Web pública de PetPass La Paz
+
+El frontend React + Vite de PetPass La Paz fue publicado durante la Parte 4 de EC4 mediante Render Static Site.
+
+### Enlaces públicos
+
+- **PetPass Web:** https://petpass-la-paz-web.onrender.com/
+- **API pública:** https://petpass-la-paz-api.onrender.com
+- **Perfil público de prueba (Toby):** https://petpass-la-paz-web.onrender.com/mascotas/1/perfil-publico
+
+### Configuración del despliegue
+
+- **Servicio:** Render Static Site.
+- **Rama:** `main`.
+- **Build Command:** `npm ci && npm run build`.
+- **Publish Directory:** `dist`.
+- **Variable de entorno:** `VITE_API_URL=https://petpass-la-paz-api.onrender.com`.
+- **Regla de React Router:** Rewrite de `/*` hacia `/index.html`.
+- **Pull Request de implementación:** #79.
+- **Commit desplegado:** `f340f33`.
+
+### Pruebas realizadas
+
+- Compilación Vite exitosa con 92 módulos transformados.
+- Conexión HTTPS entre el frontend y la API pública.
+- Consulta y visualización de mascotas.
+- Pruebas de lectura de historial médico, alertas y lugares.
+- Apertura del perfil público de Toby desde la web publicada.
+- Acceso directo y recarga del perfil desde un celular utilizando datos móviles.
+
+**Resultado:** Parte 4 de EC4 completada.
+
+Las pruebas de escaneo físico de QR y la integración de las URL públicas en React Native + Expo corresponden a las siguientes partes de EC4.
+
+### Documentación
+
+Los cambios implementados, las configuraciones de Render, las evidencias de pruebas y las limitaciones conocidas están documentados en:
+
+`docs/ec4/PARTE4_WEB_RENDER.md`
