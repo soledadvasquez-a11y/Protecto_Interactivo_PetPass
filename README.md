@@ -780,3 +780,22 @@ La API ha sido preparada y probada localmente para su futura publicación en Ren
 **Importante:** la publicación de la API corresponde a la Parte 3 de EC4. Todavía no existe una URL pública de producción.
 
 Las pruebas y verificaciones técnicas están documentadas en `docs/ec4/PARTE2_BACKEND_RENDER.md`.
+
+## EC4 · API pública de demostración
+
+La API Express de PetPass La Paz está desplegada en Render:
+
+- **URL base:** https://petpass-la-paz-api.onrender.com
+- **Estado de la API:** https://petpass-la-paz-api.onrender.com/api/health
+- **Repositorio:** rama `main`, carpeta `backend/`.
+- **Tecnologías:** Node.js 24, Express y SQLite.
+
+### Limitaciones del alojamiento académico
+
+La base SQLite del plan Free no garantiza persistencia entre
+reinicios o despliegues. La API no incluye autenticación real.
+Se usa exclusivamente con información ficticia de demostración;
+no es un servicio apto para datos personales de producción.
+
+Para los resultados y comprobaciones de EC4 consultar:
+`docs/ec4/PARTE3_API_RENDER.md`.
