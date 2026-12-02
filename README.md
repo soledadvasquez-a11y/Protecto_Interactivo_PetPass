@@ -1,4 +1,16 @@
 ﻿# PetPass La Paz
+---
+PetPass La Paz es un proyecto académico de desarrollo web y móvil orientado al cuidado y la gestión de mascotas. Permite registrar y administrar mascotas, consultar carnets digitales e historiales médicos, publicar alertas comunitarias y explorar lugares relacionados con el bienestar animal.
+
+La plataforma está compuesta por una aplicación web desarrollada con React + Vite, una aplicación móvil Android desarrollada con React Native + Expo y una API REST construida con Node.js + Express.
+
+Ambas aplicaciones consumen los mismos servicios de la API y comparten los datos almacenados en SQLite, permitiendo que las operaciones realizadas desde el móvil se reflejen también en la web al actualizar la información.
+
+Durante EC4 — Despliegue y calidad, PetPass Web y su API fueron publicados en Render, mientras que la aplicación móvil se distribuyó mediante una APK Android independiente, con identidad visual propia y conexión a los servicios públicos.
+
+El sistema constituye un prototipo funcional de demostración académica. Actualmente utiliza datos ficticios, no cuenta con autenticación real y no garantiza persistencia permanente de SQLite en el alojamiento gratuito de Render.
+
+---
 
 ## EC4 — Sistema público y APK Android
 
@@ -15,21 +27,42 @@
 5. Desactivar Wi-Fi residencial y probar desde datos móviles; no requiere Expo Go ni servidor local.
 
 - **Pruebas funcionales EC4:** consultar [`PRUEBAS.md`](PRUEBAS.md) (Sección 10).
+
+### Versiones oficiales de EC4
+
+| Entregable | Versión | Evidencia |
+|---|---|---|
+| Web/API — versión inicial | `v1.0` | [Tags Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/tags) |
+| Web/API — cierre público | `v1.0.1` | [Tags Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/tags) |
+| Mobile — APK definitiva | `v1.0.0` | [Tags Mobile](https://github.com/heycamQC/petpass-movil/tags) |
+
+La APK definitiva fue generada desde el commit móvil
+`6f786de608e3f8b0782533f8ea76e003ef229f28`,
+con Build ID `4d17b998-27ee-4466-bf6c-feb1e1137ee4`.
+
+Las actualizaciones posteriores de documentación en
+`main` no requieren modificar estos tags ni recompilar
+la APK.
+
+### Evidencias principales de EC4
+
+- [Pruebas funcionales oficiales — 12 casos](PRUEBAS.md).
+- [Publicación de API en Render](docs/ec4/PARTE3_API_RENDER.md).
+- [Publicación de Web en Render](docs/ec4/PARTE4_WEB_RENDER.md).
+- [Cierre Web/API de Daniel](docs/ec4/PARTE7_CIERRE_WEB_API_DANIEL.md).
+- [QA de la APK definitiva](https://github.com/heycamQC/petpass-movil/blob/main/docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md).
+
+
 - **Limitaciones:** API demostrativa sin autenticación real (usar solo datos ficticios); SQLite efímera en Render Free y posible arranque en frío tras inactividad.
 
----
 
-PetPass La Paz es un MVP web orientado al cuidado y gestión de mascotas. Permite registrar mascotas, consultar y editar su información, acceder a su carnet digital e historial médico, publicar alertas comunitarias y consultar lugares relacionados con el cuidado animal.
-
-El proyecto integra **React + Vite** en el frontend, una **API REST con Node.js + Express** y persistencia mediante **SQLite**.
-
----
 
 ## Cómo ejecutar
 
 ### Requisitos
 
-- Node.js **22.5 o superior**.
+- Node.js **24.x**, versión configurada para el backend
+  y utilizada en el despliegue de EC4.
 - npm.
 - Git.
 
@@ -186,6 +219,26 @@ sin escribir directamente la dirección del servidor backend en cada página.
 
 ---
 
+### Arquitectura en producción — EC4
+
+El proxy de Vite descrito anteriormente corresponde
+al entorno de desarrollo local.
+
+En la versión pública de EC4, PetPass Web se encuentra
+desplegada como Static Site en Render y consume
+directamente la API Express publicada mediante HTTPS.
+
+La URL pública del backend se configura durante la
+compilación utilizando:
+
+`VITE_API_URL=https://petpass-la-paz-api.onrender.com`
+
+La función `apiFetch` de `src/utils/apiFetch.js` utiliza
+esta variable para construir las solicitudes a la API.
+
+De esta manera, la Web publicada no depende del proxy
+local de Vite ni de mantener una computadora encendida.
+
 ## Flujo principal
 
 El flujo principal de PetPass permite registrar una mascota, consultar su información y acceder a diferentes herramientas relacionadas con su cuidado.
@@ -219,8 +272,17 @@ PetsPage
 GET /api/mascotas
 ```
 
-Una mascota creada desde el formulario queda almacenada en SQLite y continúa disponible incluso después de reiniciar la API.
+Una mascota creada desde el formulario queda almacenada
+en SQLite y puede consultarse nuevamente desde la API.
 
+En el entorno local, el registro permanece después de
+reiniciar Express mientras se conserve el archivo
+`backend/petpass.db`.
+
+En Render Free, el almacenamiento del servicio es
+efímero, por lo que no se garantiza que los registros
+creados o modificados sobrevivan a una suspensión,
+reinicio o nuevo despliegue.
 PetPass también incluye módulos complementarios:
 
 ```text
@@ -433,7 +495,13 @@ Ruta no encontrada
 
 ## Base de datos
 
-PetPass utiliza SQLite para almacenar la información de forma persistente.
+PetPass utiliza SQLite para almacenar los datos de
+mascotas, historiales médicos, lugares y alertas.
+
+Durante el desarrollo local, SQLite conserva los datos
+en un archivo de base de datos. En el despliegue público
+de Render Free, esta persistencia está limitada por
+el almacenamiento efímero del servidor.
 
 La base contiene cuatro tablas principales, correspondientes a las listas de datos documentadas en M5:
 
@@ -503,6 +571,9 @@ schedule
 description
 photo
 position
+latitude
+longitude
+verified
 ```
 
 El campo `position` se almacena en formato JSON.
@@ -570,14 +641,20 @@ INSERT INTO pets
 SQLite
 ```
 
-Al reiniciar el backend y volver a consultar:
+En el entorno de desarrollo local, después de reiniciar
+Express y volver a consultar:
 
 ```text
 GET /api/mascotas
 ```
 
-el registro continúa disponible porque los datos ya no dependen de arreglos en memoria.
-
+el registro continúa disponible siempre que se
+conserve el archivo SQLite correspondiente, porque
+los datos ya no dependen únicamente de arreglos
+en memoria.
+Esta comprobación corresponde al entorno local.
+En Render Free no se garantiza que el archivo SQLite
+sobreviva a una suspensión, reinicio o despliegue.
 ---
 
 ## Integridad referencial
@@ -715,6 +792,47 @@ Durante las diferentes etapas se trabajó en:
 - pruebas de regresión;
 - documentación final para el EC2.
 
+
+### Contribuciones de EC4 — Despliegue y calidad
+
+Durante EC4, el equipo trabajó de manera coordinada en los repositorios Web/API y Mobile para publicar los servicios, generar una APK Android independiente y documentar las pruebas de integración.
+
+| Integrante | Partes EC4 | Responsabilidad principal |
+|---|---|---|
+| **Heidy** | 1, 4, 6 y 7 | Versionado y pruebas iniciales; publicación Web en Render; compilación, corrección e identidad visual de la APK Android definitiva |
+| **Soledad** | 2, 5 y 7 | Preparación del backend para Render; integración Mobile con servicios públicos; regresión funcional del APK definitivo |
+| **Daniel** | 3 y 7 | Publicación de la API Express; pruebas públicas Web/API/APK; consolidación de la matriz oficial y versionado final Web/API |
+
+#### Heidy — Versionado, Web y APK Android
+
+- **Parte 1:** preparó el versionado inicial Web/API `v1.0` y las pruebas funcionales correspondientes.
+- **Parte 4:** publicó PetPass Web en Render Static Site, adaptó el frontend para utilizar la API pública y verificó rutas y navegación publicadas.
+- **Parte 6:** configuró EAS Build, generó las primeras APK y corrigió un fallo de inicio Android relacionado con Room/WorkManager.
+- **Parte 7:** incorporó el nombre e ícono oficiales de PetPass, corrigió el recorte del ícono adaptable y generó la APK definitiva, vinculada al tag móvil `v1.0.0`.
+
+**Evidencias:** [Informe de Web en Render](docs/ec4/PARTE4_WEB_RENDER.md), [APK definitiva en Mobile](https://github.com/heycamQC/petpass-movil/blob/main/docs/ec4/PARTE7_APK_DEFINITIVA_HEIDY.md).
+
+#### Soledad — Preparación del backend, integración y QA
+
+- **Parte 2:** preparó el servidor Express para Render, incluyendo el puerto de entorno, Node.js 24.x y verificaciones de las rutas de la API.
+- **Parte 5:** integró PetPass Mobile con la API y la Web públicas, incluyendo las URLs utilizadas por los perfiles accesibles mediante QR.
+- **Parte 7:** documentó la validación móvil y una regresión final de 20 casos sobre la APK definitiva, con 20 resultados PASA reportados y las limitaciones identificadas.
+
+**Evidencias:** [Preparación del backend](docs/ec4/PARTE2_BACKEND_RENDER.md), [Integración Mobile](https://github.com/heycamQC/petpass-movil/blob/main/docs/ec4/PARTE5_MOVIL_SERVICIOS_PUBLICOS.md), [QA del APK definitivo](https://github.com/heycamQC/petpass-movil/blob/main/docs/ec4/PARTE7_QA_MOVIL_SOLEDAD.md).
+
+#### Daniel — API pública, pruebas y cierre Web/API
+
+- **Parte 3:** desplegó la API Express en Render y comprobó `/api/health`, los endpoints principales y las respuestas HTTP 400 y 404.
+- **Parte 7:** documentó las comprobaciones de Web y APK, incluida la integración APK → API → Web mediante datos ficticios.
+- Consolidó los 12 casos funcionales oficiales de EC4 en `PRUEBAS.md`, con resultados esperados y obtenidos, y documentó la versión Web/API `v1.0.1`.
+
+**Evidencias:** [API publicada en Render](docs/ec4/PARTE3_API_RENDER.md), [Cierre público Web/API](docs/ec4/PARTE7_CIERRE_WEB_API_DANIEL.md), [Matriz de pruebas](PRUEBAS.md).
+
+#### Trazabilidad de contribuciones
+
+Los aportes individuales se encuentran respaldados por los commits y Pull Requests integrados a `main` en ambos repositorios. Las tablas describen responsabilidades, pero no sustituyen el historial Git utilizado para comprobar la autoría individual.
+
+El proyecto conserva sus limitaciones conocidas: autenticación demostrativa, SQLite sin persistencia permanente garantizada en Render Free y funciones de llamada no acreditadas como llamadas reales desde el perfil público web.
 ---
 
 ## Evidencias del EC2
@@ -725,13 +843,13 @@ El proyecto permite demostrar:
 ✓ Arranque del frontend y backend siguiendo este README
 ✓ Lista → detalle → acción
 ✓ Creación mediante POST desde la interfaz
-✓ Persistencia después de reiniciar la API
+✓ Persistencia después de reiniciar la API en entorno local
 ✓ Modificación mediante PUT
 ✓ Eliminación mediante DELETE
 ✓ Respuestas 400 ante datos inválidos
 ✓ Respuestas 404 ante recursos inexistentes
 ✓ Manejo visual cuando la API está apagada
-✓ Datos persistentes en SQLite
+✓ Datos almacenados en el archivo SQLite local
 ✓ Frontend integrado con la API
 ```
 
@@ -756,7 +874,11 @@ Persistencia
 ```
 
 El proyecto está preparado para demostrar el flujo completo de integración requerido en el EC2.
-
+Esta sección conserva el estado alcanzado durante EC2.
+El despliegue público, la integración con PetPass Mobile,
+la APK Android definitiva y las pruebas adicionales
+corresponden a EC4 y están documentados en las secciones
+de esta entrega.
 
 ## EC4 · Preparación de API para despliegue
 
