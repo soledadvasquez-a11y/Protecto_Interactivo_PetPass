@@ -123,3 +123,37 @@ Las pruebas funcionales realizadas durante la Parte 1 de EC4 permitieron comprob
 Los 12 casos seleccionados fueron reportados como satisfactorios en el entorno local.
 
 Los resultados constituyen una referencia funcional de la versión `v1.0` para continuar con las actividades de preparación y despliegue de la API, publicación web, integración móvil y generación del APK Android.
+---
+
+## 10. Ejecución pública EC4 Parte 7 — 2026-12-02
+
+> **Nota histórica:** Las secciones anteriores (P01–P12 en entorno local `v1.0`) se conservan intactas como evidencia de la fase local. A continuación se registra la regresión ejecutada sobre los servicios publicados en Render y la APK definitiva.
+
+- **API pública:** `https://petpass-la-paz-api.onrender.com`
+- **Web pública:** `https://petpass-la-paz-web.onrender.com`
+- **APK Android (EAS):** `https://expo.dev/artifacts/eas/exCJhlNOwudPjc9e40rz6LlNq1Poe0eixtc2B3PMW-M.apk`
+- **Red y dispositivo:** Tablet Android conectada por hotspot de datos móviles (iPhone, sin Wi-Fi residencial ni servidor local activo)
+- **Operadores:** Daniel Gutiérrez (API/Web/APK), Heidy Quispe (Build APK), Soledad Vasquez (QA móvil)
+
+### Matriz de regresión sobre lo publicado (12 casos · 4 tipos)
+
+| ID | Tipo | Esperado concreto | Obtenido Web/Render | Obtenido APK real | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| P01 | Flujo | Listados obtenidos desde API pública y coincidentes | HTTP 200 OK; 7 mascotas visibles en `/mascotas` | Lista cargada desde Render sin servidor local | PASA | GET `/api/mascotas` + UI Web/APK |
+| P02 | Flujo | Detalle y carnet digital cargan mascota real (`id=1` y `id=7`) | HTTP 200 OK; ficha y carnet operativos | Ficha y carnet digital visibles desde ícono propio | PASA | GET `/api/mascotas/1` y `/7` |
+| P03 | Datos | Registro ficticio creado en APK aparece en Web por mismo ID | Mascota `id=7` (`Jaimd`, Perro) visible en `/mascotas` al recargar | Mascota `Jaimd` registrada con éxito (`POST 201`) vía datos móviles | PASA | API `id=7` + lista Web |
+| P04 | Datos | Edición de mascota actualiza datos en API/Web | Cambios reflejados en ficha web tras recarga | Formulario de edición con validación `useState` operativo | PASA | UI Web + APK |
+| P05 | Datos | Historial médico asociado a mascota consultable | HTTP 200 OK en `/api/mascotas/1/historial` (3 registros) | Vista de historial médico operativa desde APK | PASA | GET `/historial` + UI |
+| P06 | Flujo | Alertas comunitarias listan y filtran registros reales | HTTP 200 OK en `/api/alertas` (6 alertas iniciales) | Listado, filtros y creación de alerta con GPS operativos | PASA | GET `/api/alertas` + UI |
+| P07 | Especial | Mapa y ubicación GPS muestran lugares verificados | Mapa web carga 13 lugares con GPS desde Render | Ubicación GPS del dispositivo y marcadores operativos en mapa/alerta | PASA | GET `/api/lugares` + GPS tablet |
+| P08 | Especial | QR del carnet abre perfil público web correcto | Ruta `/mascotas/:id/perfil-publico` operativa en Render | Carnet digital genera código QR y escáner funcional | PASA | QR APK + Web Render |
+| P09 | Datos | Persistencia tras recargar web y app en sesión activa | `F5` en ruta interna (`/mascotas`) mantiene vista y datos sin 404 | Refresco de lista mantiene registro `id=7` (`Jaimd`) | PASA | Rewrite `/* -> /index.html` |
+| P10 | Datos | Integridad de registros originales preservada | Mascotas base (`id=1..6`) intactas; registro demo `id=7` identificado | Sin borrado accidental de datos semilla | PASA | GET `/api/mascotas` |
+| P11 | Error | API responde 400 y 404 con mensajes JSON claros | `400` (`Especie no válida`), `404` (`Mascota no encontrada` / `Ruta no encontrada`) | N/A (validación HTTP directa en API pública) | PASA | `curl.exe -i` Render |
+| P12 | Error | Recuperación ante pérdida de conexión sin apagar Render | Manejo de error de red y recuperación al reconectar navegador | Manejo de desconexión temporal y recarga exitosa en hotspot | PASA | Prueba red off/on cliente |
+
+### Resumen de ejecución pública
+- **Casos oficiales evaluados:** 12 (cubre Flujo, Datos/Integración, Errores y Función Especial)
+- **PASA:** 12 / 12 (11 en Web + APK, 1 HTTP directo en API con N/A justificado en APK)
+- **FALLA:** 0
+- **NO EJECUTADA:** 0
