@@ -1,4 +1,23 @@
-# PetPass La Paz
+﻿# PetPass La Paz
+
+## EC4 — Sistema público y APK Android
+
+- **Web publicada:** https://petpass-la-paz-web.onrender.com
+- **API publicada:** https://petpass-la-paz-api.onrender.com
+- **Health:** https://petpass-la-paz-api.onrender.com/api/health
+- **APK Android de PetPass (definitiva):** https://expo.dev/artifacts/eas/exCJhlNOwudPjc9e40rz6LlNq1Poe0eixtc2B3PMW-M.apk
+
+### Instalar la APK
+1. Abrir el enlace definitivo de EAS Build en un teléfono o tablet Android: `https://expo.dev/artifacts/eas/exCJhlNOwudPjc9e40rz6LlNq1Poe0eixtc2B3PMW-M.apk`.
+2. Descargar el archivo `.apk` correspondiente a la versión aprobada.
+3. Autorizar la instalación desde fuentes desconocidas si Android lo solicita.
+4. Instalar y abrir **PetPass La Paz** desde su ícono propio.
+5. Desactivar Wi-Fi residencial y probar desde datos móviles; no requiere Expo Go ni servidor local.
+
+- **Pruebas funcionales EC4:** consultar [`PRUEBAS.md`](PRUEBAS.md) (Sección 10).
+- **Limitaciones:** API demostrativa sin autenticación real (usar solo datos ficticios); SQLite efímera en Render Free y posible arranque en frío tras inactividad.
+
+---
 
 PetPass La Paz es un MVP web orientado al cuidado y gestión de mascotas. Permite registrar mascotas, consultar y editar su información, acceder a su carnet digital e historial médico, publicar alertas comunitarias y consultar lugares relacionados con el cuidado animal.
 
@@ -843,3 +862,4 @@ Las pruebas de escaneo físico de QR y la integración de las URL públicas en R
 Los cambios implementados, las configuraciones de Render, las evidencias de pruebas y las limitaciones conocidas están documentados en:
 
 `docs/ec4/PARTE4_WEB_RENDER.md`
+
