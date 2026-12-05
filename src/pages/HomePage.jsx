@@ -4,8 +4,10 @@ import { useNavigate } from 'react-router-dom';
 
 import PetCard from '../components/PetCard/PetCard.jsx';
 import { apiFetch } from '../utils/apiFetch.js';
+import { useAuth } from '../auth/AuthContext.js';
 
 import './HomePage.css';
+
 
 // Estilos exclusivos de la etiqueta de mascota perdida.
 // No modificamos los estilos originales de las tarjetas.
@@ -33,8 +35,10 @@ const lostBadgeStyle = {
   fontWeight: 600,
 };
 
+
 function HomePage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,8 +82,9 @@ function HomePage() {
       <main className="home-content">
 
         <section className="home-page__welcome">
-          <div className="home-page__welcome-text">
-            <h1>Hola, Usuario!</h1>
+          <div className="home-page__welcome-text">  
+          <h1>Hola, {user.name}!</h1>
+
           </div>
 
           <div
@@ -107,6 +112,10 @@ function HomePage() {
         <section className="home-page__pets">
           <h2>Mis Mascotas</h2>
 
+          <p>
+            La propiedad de mascotas se habilitará
+            al completar la Parte 4 de ECM.
+          </p>
           {loading && (
             <div className="home-page__empty">
               <p>Cargando mascotas…</p>

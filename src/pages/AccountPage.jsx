@@ -1,19 +1,48 @@
-import { useState } from 'react';
+
+import { useRef, useState } from 'react';
+
 import FormField from '../components/FormField/FormField.jsx';
 import Button from '../components/Button/Button.jsx';
-import ConfirmationModal from '../components/ConfirmationModal/ConfirmationModal.jsx';
+import { useAuth } from '../auth/AuthContext.js';
+
 import './AccountPage.css';
 
+function getProfileForm(user) {
+  return {
+    name: user?.name ?? '',
+    phone: user?.phone ?? '',
+    zone: user?.zone ?? '',
+    emergencyContact: user?.emergencyContact ?? '',
+    shareName: Boolean(user?.shareName),
+    sharePhone: Boolean(user?.sharePhone),
+  };
+}
+
 function AccountPage() {
-  const [formData, setFormData] = useState({
-    name: 'Tutor PetPass',
-    email: 'tutor@petpass.com',
-    phone: '70000000',
-    zone: 'sopocachi',
-    emergencyContact: '',
+  const {
+    user,
+    saveProfile,
+    changePassword,
+    logout,
+  } = useAuth();
+
+  // Datos reales recibidos desde la sesión.
+  const [formData, setFormData] = useState(
+    () => getProfileForm(user)
+  );
+
+  const [passwords, setPasswords] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirm: '',
   });
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  // Evita solicitudes simultáneas.
+  const pending = useRef(false);
 
   const handleChange = (field) => (event) => {
     setFormData((prev) => ({
@@ -22,18 +51,106 @@ function AccountPage() {
     }));
   };
 
-  const handleDeleteAccount = () => {
-    setIsDeleteModalOpen(false);
+  const handlePasswordChange = (field) => (event) => {
+    setPasswords((prev) => ({
+      ...prev,
+      [field]: event.target.value,
+    }));
+  };
+
+  async function run(action) {
+    if (pending.current) return;
+
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      await action();
+    } catch (e) {
+      setError(
+        e.message || 'No se pudo completar la operación.'
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  // Guardar cambios reales del perfil.
+  const handleSave = (event) => {
+    event.preventDefault();
+
+    run(async () => {
+      if (!formData.name.trim() || !formData.phone.trim()) {
+        throw new Error(
+          'El nombre y el teléfono son obligatorios.'
+        );
+      }
+
+      const updated = await saveProfile({
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        zone: formData.zone.trim(),
+        emergencyContact: formData.emergencyContact.trim(),
+        shareName: formData.shareName,
+        sharePhone: formData.sharePhone,
+      });
+
+      setFormData(getProfileForm(updated));
+      setMessage('Tus datos se guardaron correctamente.');
+    });
+  };
+
+  // Cambiar contraseña mediante el backend.
+  const handleUpdatePassword = (event) => {
+    event.preventDefault();
+
+    run(async () => {
+      if (!passwords.currentPassword) {
+        throw new Error(
+          'Ingresa tu contraseña actual.'
+        );
+      }
+
+      if (passwords.newPassword !== passwords.confirm) {
+        throw new Error(
+          'Las contraseñas nuevas no coinciden.'
+        );
+      }
+
+      if (
+        passwords.newPassword.length < 8 ||
+        passwords.newPassword.length > 128
+      ) {
+        throw new Error(
+          'La nueva contraseña debe tener entre 8 y 128 caracteres.'
+        );
+      }
+
+      await changePassword({
+        currentPassword: passwords.currentPassword,
+        newPassword: passwords.newPassword,
+      });
+
+      // AuthProvider elimina la sesión tras el cambio.
+    });
   };
 
   return (
     <div className="account-page">
-      <h1 className="account-page__title">Mi Cuenta</h1>
+      <h1 className="account-page__title">
+        Mi Cuenta
+      </h1>
 
-      {/* Tarjeta verde oliva con avatar central */}
       <section className="account-page__card">
+        {/* Conservamos el avatar original */}
         <div className="account-page__avatar-wrapper">
-          <div className="account-page__avatar" aria-hidden="true">
+          <div
+            className="account-page__avatar"
+            aria-hidden="true"
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -47,27 +164,22 @@ function AccountPage() {
               <circle cx="12" cy="7" r="4" />
             </svg>
           </div>
-
-          {/* Icono flotante de cámara */}
-          <button
-            type="button"
-            className="account-page__camera-btn"
-            aria-label="Cambiar foto de perfil"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="#df6d41"
-              className="account-page__btn-icon"
-            >
-              <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
-            </svg>
-          </button>
         </div>
 
-        <h2 className="account-page__user-name">{formData.name}</h2>
+        {/* Nombre real del usuario autenticado */}
+        <h2 className="account-page__user-name">
+          {user?.name}
+        </h2>
 
-        {/* Formulario usando el componente FormField oficial */}
-        <div className="account-page__form">
+        <p>
+          Correo: {user?.email} (no editable)
+        </p>
+
+        {/* FORMULARIO DE DATOS DEL TUTOR */}
+        <form
+          className="account-page__form"
+          onSubmit={handleSave}
+        >
           <FormField
             label="Nombre completo"
             name="name"
@@ -76,18 +188,10 @@ function AccountPage() {
           />
 
           <FormField
-            label="Teléfono"
+            label="Teléfono / WhatsApp"
             name="phone"
             value={formData.phone}
             onChange={handleChange('phone')}
-          />
-
-          <FormField
-            label="Correo"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange('email')}
           />
 
           <div className="account-page__address-container">
@@ -97,25 +201,6 @@ function AccountPage() {
               value={formData.zone}
               onChange={handleChange('zone')}
             />
-            {/* Icono de edición cuadrado naranja de Figma */}
-            <button
-              type="button"
-              className="account-page__edit-btn"
-              aria-label="Editar zona"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="account-page__btn-icon"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
-            </button>
           </div>
 
           <FormField
@@ -124,34 +209,120 @@ function AccountPage() {
             value={formData.emergencyContact}
             onChange={handleChange('emergencyContact')}
           />
-        </div>
+
+          {/* CONSENTIMIENTO DE PRIVACIDAD */}
+          <label>
+            <input
+              type="checkbox"
+              checked={formData.shareName}
+              onChange={(event) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  shareName: event.target.checked,
+                }))
+              }
+            />
+            {' '}
+            Permitir mostrar mi nombre en el perfil
+            público de mi mascota
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              checked={formData.sharePhone}
+              onChange={(event) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  sharePhone: event.target.checked,
+                }))
+              }
+            />
+            {' '}
+            Permitir mostrar mi teléfono en el perfil
+            público (utilizar formato +591...)
+          </label>
+
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy}
+          >
+            {busy ? 'Guardando…' : 'Guardar cambios'}
+          </Button>
+        </form>
+
+        {/* FORMULARIO DE CONTRASEÑA */}
+        <form
+          className="account-page__form"
+          onSubmit={handleUpdatePassword}
+        >
+          <h2>Cambiar contraseña</h2>
+
+          <FormField
+            label="Contraseña actual"
+            type="password"
+            value={passwords.currentPassword}
+            onChange={handlePasswordChange(
+              'currentPassword'
+            )}
+          />
+
+          <FormField
+            label="Nueva contraseña"
+            type="password"
+            value={passwords.newPassword}
+            onChange={handlePasswordChange(
+              'newPassword'
+            )}
+          />
+
+          <FormField
+            label="Confirmar nueva contraseña"
+            type="password"
+            value={passwords.confirm}
+            onChange={handlePasswordChange('confirm')}
+          />
+
+          <p>
+            Después de cambiar la contraseña,
+            todas tus sesiones se cerrarán.
+            Podrás ingresar con tu nueva contraseña.
+          </p>
+
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy}
+          >
+            Cambiar contraseña
+          </Button>
+        </form>
+
+        {/* MENSAJES DEL BACKEND */}
+        {error && (
+          <p role="alert">
+            {error}
+          </p>
+        )}
+
+        {message && (
+          <p role="status">
+            {message}
+          </p>
+        )}
       </section>
 
-      {/* Enlace y botón Eliminar cuenta con el Button oficial */}
+      {/* CIERRE DE SESIÓN */}
       <footer className="account-page__footer">
-        <a href="#terminos" className="account-page__terms-link">
-          Términos y condiciones
-        </a>
-
         <Button
-          variant="danger"
-          onClick={() => setIsDeleteModalOpen(true)}
+          variant="secondary"
+          disabled={busy}
+          onClick={() => run(logout)}
         >
-          Eliminar cuenta
+          Cerrar sesión
         </Button>
       </footer>
-
-      {/* Modal oficial ConfirmationModal */}
-      <ConfirmationModal
-        isOpen={isDeleteModalOpen}
-        variant="danger"
-        title="Eliminar Cuenta"
-        message="¿Estás seguro de que deseas eliminar tu cuenta? Tendrás que iniciar sesión nuevamente."
-        confirmLabel="Eliminar"
-        cancelLabel="Cancelar"
-        onCancel={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleDeleteAccount}
-      />
     </div>
   );
 }
