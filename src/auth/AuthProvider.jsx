@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AuthContext } from './AuthContext.js';
 
@@ -11,6 +11,8 @@ import {
 } from '../utils/apiFetch.js';
 
 export default function AuthProvider({ children }) {
+  const profileRevision = useRef(0)
+  const profileWrite = useRef(null)
   const [user, setUser] = useState(null);
 
   const [status, setStatus] = useState(
@@ -62,18 +64,38 @@ export default function AuthProvider({ children }) {
     setStatus('ready');
   }
 
+  const refreshProfile = useCallback(async () => {
+    const token = getToken()
+    if (!token) throw new Error('Inicia sesión para continuar.')
+    // Si se vuelve a Mi Cuenta durante un guardado, esperar su resultado.
+    if (profileWrite.current) await profileWrite.current.catch(() => {})
+    if (getToken() !== token) throw new Error('La sesión cambió.')
+    const revision = ++profileRevision.current
+    const updated = await authRequest('me')
+    if (getToken() !== token || profileRevision.current !== revision) {
+      throw new Error('La consulta ya no corresponde a la sesión actual.')
+    }
+    setUser(updated)
+    return updated
+  }, [])
   async function saveProfile(body) {
-    const updated = await authRequest(
-      'me',
-      'PUT',
-      body
-    );
-
-    setUser(updated);
-
-    return updated;
+    const token = getToken()
+    if (!token) throw new Error('Inicia sesión para continuar.')
+    if (profileWrite.current) throw new Error('Hay un guardado en curso.')
+    const revision = ++profileRevision.current
+    const request = authRequest('me', 'PUT', body)
+    profileWrite.current = request
+    try {
+      const updated = await request
+      if (getToken() !== token || profileRevision.current !== revision) {
+        throw new Error('La sesión cambió durante el guardado. Actualiza tus datos.')
+      }
+      setUser(updated)
+      return updated
+    } finally {
+      if (profileWrite.current === request) profileWrite.current = null
+    }
   }
-
   function clear() {
     setToken('');
     setUser(null);
@@ -105,6 +127,7 @@ export default function AuthProvider({ children }) {
     register: (body) =>
       authenticate('register', body),
 
+    refreshProfile,
     saveProfile,
 
     logout,

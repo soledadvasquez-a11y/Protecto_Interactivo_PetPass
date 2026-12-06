@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
-import FormField from '../components/FormField/FormField.jsx';
+import { AuthField, PhoneField, AuthNotice } from '../components/AuthFields.jsx';
+import { splitPhone, phoneValue, registerErrors, hasErrors, errorMessage } from '../utils/authForms.js';
 import Button from '../components/Button/Button.jsx';
 
 import { useAuth } from '../auth/AuthContext.js';
@@ -16,25 +17,25 @@ function RegisterTutorPage() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fields, setFields] = useState({});
   const pending = useRef(false);
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
+    phone: splitPhone(),
     password: '',
     confirmPassword: '',
   });
 
-  const handleChange = (field) => (event) => {
+  const handleChange = (field) => (value) => {
     setFormData((prev) => ({
       ...prev,
-      [field]: event.target.value,
+      [field]: value,
     }));
 
-    if (error) {
-      setError('');
-    }
+    setError('');
+    setFields(old => ({...old, [field === 'confirmPassword' ? 'confirm' : field]: '', ...(field === 'password' ? {confirm: ''} : {})}));
   };
 
   const handleSubmit = async (event) => {
@@ -43,33 +44,10 @@ function RegisterTutorPage() {
     // Evitar solicitudes duplicadas.
     if (pending.current) return;
 
-    const {
-      name,
-      email,
-      phone,
-      password,
-      confirmPassword,
-    } = formData;
-
-    // Validar campos obligatorios.
-    if (
-      !name.trim() ||
-      !email.trim() ||
-      !phone.trim() ||
-      password.length < 8 ||
-      password.length > 128
-    ) {
-      setError(
-        'Completa nombre, correo, teléfono y una contraseña de 8 a 128 caracteres.'
-      );
-      return;
-    }
-
-    // Comprobar que las contraseñas coincidan.
-    if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.');
-      return;
-    }
+    const errors = registerErrors(formData);
+    setFields(errors); setError('');
+    if (hasErrors(errors)) return;
+    const {name, email, phone, password} = formData;
 
     pending.current = true;
     setBusy(true);
@@ -80,7 +58,7 @@ function RegisterTutorPage() {
       await register({
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim(),
+        phone: phoneValue(phone),
         password,
       });
 
@@ -88,7 +66,7 @@ function RegisterTutorPage() {
       navigate('/home', { replace: true });
     } catch (e) {
       setError(
-        e.message || 'No se pudo registrar el tutor.'
+        errorMessage(e, 'No se pudo registrar el tutor.')
       );
     } finally {
       pending.current = false;
@@ -127,6 +105,7 @@ function RegisterTutorPage() {
         <button
           type="button"
           className="register-tutor-page__back"
+              disabled={busy}
           onClick={() => navigate('/login')}
         >
           ← Volver
@@ -145,56 +124,15 @@ function RegisterTutorPage() {
         </header>
 
         <form
-          onSubmit={handleSubmit}
+          onSubmit={handleSubmit} noValidate
           className="register-tutor-page__form"
         >
-          <FormField
-            label="Nombre Completo"
-            value={formData.name}
-            onChange={handleChange('name')}
-            placeholder="Ej. Ana Pérez"
-          />
-
-          <FormField
-            label="Correo Electrónico"
-            type="email"
-            value={formData.email}
-            onChange={handleChange('email')}
-            placeholder="ejemplo@correo.com"
-          />
-
-          <FormField
-            label="Teléfono / WhatsApp"
-            value={formData.phone}
-            onChange={handleChange('phone')}
-            placeholder="+591 ..."
-          />
-
-          <FormField
-            label="Contraseña"
-            type="password"
-            value={formData.password}
-            onChange={handleChange('password')}
-            placeholder="••••••••"
-          />
-
-          <FormField
-            label="Confirmar contraseña"
-            type="password"
-            value={formData.confirmPassword}
-            onChange={handleChange('confirmPassword')}
-            placeholder="Repite tu contraseña"
-          />
-
-          {/* Mostrar errores del formulario o de la API. */}
-          {error && (
-            <p
-              className="register-tutor-page__error"
-              role="alert"
-            >
-              {error}
-            </p>
-          )}
+          <AuthField label="Nombre completo *" value={formData.name} onChange={handleChange('name')} placeholder="Ej. Ana Pérez" error={fields.name} maxLength={100} disabled={busy}/>
+          <AuthField label="Correo electrónico *" type="email" value={formData.email} onChange={handleChange('email')} autoComplete="email" placeholder="ejemplo@correo.com" error={fields.email} disabled={busy}/>
+          <PhoneField label="Teléfono / WhatsApp *" value={formData.phone} onChange={handleChange('phone')} error={fields.phone} disabled={busy}/>
+          <AuthField label="Contraseña *" type="password" value={formData.password} onChange={handleChange('password')} autoComplete="new-password" hint="Entre 8 y 128 caracteres." error={fields.password} disabled={busy}/>
+          <AuthField label="Confirmar contraseña *" type="password" value={formData.confirmPassword} onChange={handleChange('confirmPassword')} autoComplete="new-password" error={fields.confirm} disabled={busy}/>
+          <AuthNotice>{error}</AuthNotice>
 
           <Button
             type="submit"
@@ -207,6 +145,7 @@ function RegisterTutorPage() {
           <button
             type="button"
             className="register-tutor-page__login"
+              disabled={busy}
             onClick={() => navigate('/login')}
           >
             ¿Ya tienes cuenta? Inicia sesión
