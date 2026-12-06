@@ -508,6 +508,16 @@ try {
   // VERIFICACIÓN DE INTEGRIDAD
   // =====================================================
 
+  // ECM P4: excluir vínculos antiguos incoherentes sin adjudicar propiedad.
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_alerts_pet ON alerts(petId);
+    UPDATE alerts SET petId=NULL WHERE petId IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM pets p WHERE p.id=alerts.petId AND p.ownerId=alerts.authorId
+    );
+    UPDATE pets SET status=CASE WHEN EXISTS (
+      SELECT 1 FROM alerts a WHERE a.petId=pets.id AND a.authorId=pets.ownerId AND a.type='lost' AND a.status='active'
+    ) THEN 'lost' ELSE 'normal' END WHERE ownerId IS NOT NULL;
+  `)
+
   const violations = db
     .prepare('PRAGMA foreign_key_check')
     .all()
