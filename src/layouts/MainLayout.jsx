@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useRef, useState } from 'react';
 
 import {
   Outlet,
@@ -10,12 +11,11 @@ import Header from '../components/Header/Header.jsx';
 import SideMenu from '../components/SideMenu/SideMenu.jsx';
 import BottomNavigation from '../components/BottomNavigation/BottomNavigation.jsx';
 
+import { useAuth } from '../auth/AuthContext.js';
+
 import './MainLayout.css';
 
-/*
-  Solo incluimos rutas que realmente
-  existen en App.jsx.
-*/
+// Conservamos las opciones originales.
 const MENU_OPTIONS = [
   {
     id: 'home',
@@ -45,64 +45,74 @@ const MENU_OPTIONS = [
 ];
 
 function MainLayout() {
-  const [
-    menuOpen,
-    setMenuOpen,
-  ] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const navigate =
-    useNavigate();
+  const [logoutError, setLogoutError] = useState('');
 
-  const location =
-    useLocation();
+  const logoutPending = useRef(false);
 
-  const handleMenuSelect = (
-    option
-  ) => {
+  const { logout } = useAuth();
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Navegación del menú y cierre de sesión.
+  const handleMenuSelect = async (option) => {
+    if (option.id === 'logout') {
+      if (logoutPending.current) return;
+
+      logoutPending.current = true;
+      setLogoutError('');
+      setMenuOpen(false);
+
+      try {
+        // Solicita al backend revocar la sesión.
+        await logout();
+
+        // Regresa al login.
+        navigate('/login', { replace: true });
+      } catch (error) {
+        setLogoutError(
+          error.message ||
+            'No se pudo cerrar sesión. Inténtalo nuevamente.'
+        );
+      } finally {
+        logoutPending.current = false;
+      }
+
+      return;
+    }
+
+    // Navegación normal del menú.
+    setMenuOpen(false);
+
     if (option.path) {
       navigate(option.path);
     }
   };
 
   const getActiveSection = () => {
-    if (
-      location.pathname === '/home'
-    ) {
+    if (location.pathname === '/home') {
       return 'home';
     }
 
-    if (
-      location.pathname === '/mapa'
-    ) {
+    if (location.pathname === '/mapa') {
       return 'map';
     }
 
-    if (
-      location.pathname === '/cuenta'
-    ) {
+    if (location.pathname === '/cuenta') {
       return 'settings';
     }
 
-    if (
-      location.pathname.startsWith(
-        '/mascotas'
-      )
-    ) {
+    if (location.pathname.startsWith('/mascotas')) {
       return 'qr';
     }
 
-    /*
-      Alertas no tiene botón propio
-      en BottomNavigation.
-
-      Dejamos home como fallback.
-    */
+    // Alertas utiliza Home como sección activa.
     return 'home';
   };
 
-  const handleBottomNavigation = (
-    section
-  ) => {
+  const handleBottomNavigation = (section) => {
     const routes = {
       home: '/home',
       qr: '/mascotas',
@@ -110,8 +120,7 @@ function MainLayout() {
       settings: '/cuenta',
     };
 
-    const targetRoute =
-      routes[section];
+    const targetRoute = routes[section];
 
     if (targetRoute) {
       navigate(targetRoute);
@@ -120,47 +129,37 @@ function MainLayout() {
 
   return (
     <div className="main-layout">
-
+      {/* Encabezado original */}
       <Header
-        onMenuClick={() =>
-          setMenuOpen(true)
-        }
+        onMenuClick={() => setMenuOpen(true)}
       />
 
-      {/*
-        CONDICIONAL REAL DEL M5
-
-        SideMenu solo aparece cuando:
-        menuOpen === true
-      */}
+      {/* Menú lateral original */}
       {menuOpen && (
         <SideMenu
           options={MENU_OPTIONS}
-          currentPath={
-            location.pathname
-          }
-          onClose={() =>
-            setMenuOpen(false)
-          }
-          onSelect={
-            handleMenuSelect
-          }
+          currentPath={location.pathname}
+          onClose={() => setMenuOpen(false)}
+          onSelect={handleMenuSelect}
         />
       )}
 
+      {/* Contenido principal */}
       <div className="main-layout__content">
+        {logoutError && (
+          <p role="alert">
+            {logoutError}
+          </p>
+        )}
+
         <Outlet />
       </div>
 
+      {/* Barra inferior original */}
       <BottomNavigation
-        activeSection={
-          getActiveSection()
-        }
-        onChange={
-          handleBottomNavigation
-        }
+        activeSection={getActiveSection()}
+        onChange={handleBottomNavigation}
       />
-
     </div>
   );
 }
