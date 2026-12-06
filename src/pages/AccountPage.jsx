@@ -1,334 +1,129 @@
-
-import { useRef, useState } from 'react';
-
-import FormField from '../components/FormField/FormField.jsx';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AuthField, AuthNotice, AuthSelect, PhoneField } from '../components/AuthFields.jsx';
 import Button from '../components/Button/Button.jsx';
 import { useAuth } from '../auth/AuthContext.js';
-
+import { OTHER_ZONE, ZONE_OPTIONS, profileForm, profileErrors, profileBody, passwordErrors, hasErrors, errorMessage } from '../utils/authForms.js';
 import './AccountPage.css';
-
-function getProfileForm(user) {
-  return {
-    name: user?.name ?? '',
-    phone: user?.phone ?? '',
-    zone: user?.zone ?? '',
-    emergencyContact: user?.emergencyContact ?? '',
-    shareName: Boolean(user?.shareName),
-    sharePhone: Boolean(user?.sharePhone),
-  };
-}
+import './AccountAuthUx.css';
 
 function AccountPage() {
-  const {
-    user,
-    saveProfile,
-    changePassword,
-    logout,
-  } = useAuth();
+  const { user, refreshProfile, saveProfile, changePassword, logout } = useAuth()
+  const [form, setForm] = useState(() => profileForm(user))
+  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirm: '' })
+  const [loading, setLoading] = useState(true)
+  const [refreshError, setRefreshError] = useState('')
+  const [busy, setBusy] = useState('')
+  const [dirty, setDirty] = useState(false)
+  const [profileFields, setProfileFields] = useState({})
+  const [passFields, setPassFields] = useState({})
+  const [profileError, setProfileError] = useState('')
+  const [passError, setPassError] = useState('')
+  const [logoutError, setLogoutError] = useState('')
+  const [message, setMessage] = useState('')
+  const dirtyRef = useRef(false)
+  const operation = useRef('')
 
-  // Datos reales recibidos desde la sesión.
-  const [formData, setFormData] = useState(
-    () => getProfileForm(user)
-  );
-
-  const [passwords, setPasswords] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirm: '',
-  });
-
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-
-  // Evita solicitudes simultáneas.
-  const pending = useRef(false);
-
-  const handleChange = (field) => (event) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: event.target.value,
-    }));
-  };
-
-  const handlePasswordChange = (field) => (event) => {
-    setPasswords((prev) => ({
-      ...prev,
-      [field]: event.target.value,
-    }));
-  };
-
-  async function run(action) {
-    if (pending.current) return;
-
-    pending.current = true;
-    setBusy(true);
-    setError('');
-    setMessage('');
-
+  // Cargar al entrar; conservar un borrador si el usuario vuelve a esta pantalla.
+  const load = useCallback(async (discard = false) => {
+    if (operation.current || (dirtyRef.current && !discard)) return
+    operation.current = 'refresh'
+    setLoading(true); setRefreshError(''); setMessage('')
     try {
-      await action();
+      const fresh = await refreshProfile()
+      setForm(profileForm(fresh))
+      dirtyRef.current = false; setDirty(false)
+      setProfileFields({}); setProfileError('')
     } catch (e) {
-      setError(
-        e.message || 'No se pudo completar la operación.'
-      );
+      setRefreshError(errorMessage(e, 'No se pudo actualizar el perfil.'))
     } finally {
-      pending.current = false;
-      setBusy(false);
+      operation.current = ''; setLoading(false)
     }
+  }, [refreshProfile])
+
+  useEffect(() => {
+    // La ruta se desmonta al salir de Mi Cuenta. Diferir evita setState síncrono en el efecto.
+    let active = true
+    Promise.resolve().then(() => { if (active) void load() })
+    return () => { active = false }
+  }, [load])
+
+  function change(field, value) {
+    if (operation.current) return
+    dirtyRef.current = true; setDirty(true)
+    setForm(old => ({ ...old, [field]: value }))
+    setProfileFields(old => ({ ...old, [field === 'otherZone' ? 'zone' : field]: '' }))
+    setProfileError(''); setMessage('')
   }
-
-  // Guardar cambios reales del perfil.
-  const handleSave = (event) => {
-    event.preventDefault();
-
-    run(async () => {
-      if (!formData.name.trim() || !formData.phone.trim()) {
-        throw new Error(
-          'El nombre y el teléfono son obligatorios.'
-        );
-      }
-
-      const updated = await saveProfile({
-        name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        zone: formData.zone.trim(),
-        emergencyContact: formData.emergencyContact.trim(),
-        shareName: formData.shareName,
-        sharePhone: formData.sharePhone,
-      });
-
-      setFormData(getProfileForm(updated));
-      setMessage('Tus datos se guardaron correctamente.');
-    });
-  };
-
-  // Cambiar contraseña mediante el backend.
-  const handleUpdatePassword = (event) => {
-    event.preventDefault();
-
-    run(async () => {
-      if (!passwords.currentPassword) {
-        throw new Error(
-          'Ingresa tu contraseña actual.'
-        );
-      }
-
-      if (passwords.newPassword !== passwords.confirm) {
-        throw new Error(
-          'Las contraseñas nuevas no coinciden.'
-        );
-      }
-
-      if (
-        passwords.newPassword.length < 8 ||
-        passwords.newPassword.length > 128
-      ) {
-        throw new Error(
-          'La nueva contraseña debe tener entre 8 y 128 caracteres.'
-        );
-      }
-
-      await changePassword({
-        currentPassword: passwords.currentPassword,
-        newPassword: passwords.newPassword,
-      });
-
-      // AuthProvider elimina la sesión tras el cambio.
-    });
-  };
-
-  return (
-    <div className="account-page">
-      <h1 className="account-page__title">
-        Mi Cuenta
-      </h1>
-
-      <section className="account-page__card">
-        {/* Conservamos el avatar original */}
-        <div className="account-page__avatar-wrapper">
-          <div
-            className="account-page__avatar"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#5e5a57"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="account-page__avatar-icon"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Nombre real del usuario autenticado */}
-        <h2 className="account-page__user-name">
-          {user?.name}
-        </h2>
-
-        <p>
-          Correo: {user?.email} (no editable)
-        </p>
-
-        {/* FORMULARIO DE DATOS DEL TUTOR */}
-        <form
-          className="account-page__form"
-          onSubmit={handleSave}
-        >
-          <FormField
-            label="Nombre completo"
-            name="name"
-            value={formData.name}
-            onChange={handleChange('name')}
-          />
-
-          <FormField
-            label="Teléfono / WhatsApp"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange('phone')}
-          />
-
-          <div className="account-page__address-container">
-            <FormField
-              label="Zona"
-              name="zone"
-              value={formData.zone}
-              onChange={handleChange('zone')}
-            />
-          </div>
-
-          <FormField
-            label="Contacto de emergencia (opcional)"
-            name="emergencyContact"
-            value={formData.emergencyContact}
-            onChange={handleChange('emergencyContact')}
-          />
-
-          {/* CONSENTIMIENTO DE PRIVACIDAD */}
-          <label>
-            <input
-              type="checkbox"
-              checked={formData.shareName}
-              onChange={(event) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  shareName: event.target.checked,
-                }))
-              }
-            />
-            {' '}
-            Permitir mostrar mi nombre en el perfil
-            público de mi mascota
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={formData.sharePhone}
-              onChange={(event) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  sharePhone: event.target.checked,
-                }))
-              }
-            />
-            {' '}
-            Permitir mostrar mi teléfono en el perfil
-            público (utilizar formato +591...)
-          </label>
-
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={busy}
-          >
-            {busy ? 'Guardando…' : 'Guardar cambios'}
-          </Button>
-
-          {message && (
-            <p
-              className="account-page__success"
-              role="status"
-            >
-              {message}
-            </p>
-          )}
-        </form>
-
-        {/* FORMULARIO DE CONTRASEÑA */}
-        <form
-          className="account-page__form"
-          onSubmit={handleUpdatePassword}
-        >
-          <h2>Cambiar contraseña</h2>
-
-          <FormField
-            label="Contraseña actual"
-            type="password"
-            value={passwords.currentPassword}
-            onChange={handlePasswordChange(
-              'currentPassword'
-            )}
-          />
-
-          <FormField
-            label="Nueva contraseña"
-            type="password"
-            value={passwords.newPassword}
-            onChange={handlePasswordChange(
-              'newPassword'
-            )}
-          />
-
-          <FormField
-            label="Confirmar nueva contraseña"
-            type="password"
-            value={passwords.confirm}
-            onChange={handlePasswordChange('confirm')}
-          />
-
-          <p>
-            Después de cambiar la contraseña,
-            todas tus sesiones se cerrarán.
-            Podrás ingresar con tu nueva contraseña.
-          </p>
-
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={busy}
-          >
-            Cambiar contraseña
-          </Button>
-        </form>
-
-        {/* MENSAJES DEL BACKEND */}
-        {error && (
-          <p role="alert">
-            {error}
-          </p>
-        )}
-
+  function changePass(field, value) {
+    if (operation.current) return
+    setPasswords(old => ({ ...old, [field]: value }))
+    setPassFields(old => ({ ...old, [field]: '', ...(field === 'newPassword' ? { confirm: '' } : {}) }))
+    setPassError('')
+  }
+  async function run(kind, action, onError) {
+    if (operation.current) return
+    operation.current = kind; setBusy(kind); onError('')
+    try { await action() } catch (e) { onError(errorMessage(e)) }
+    finally { operation.current = ''; setBusy('') }
+  }
+  function save() {
+    if (operation.current || refreshError) return
+    const errors = profileErrors(form)
+    setProfileFields(errors); setMessage(''); setProfileError('')
+    if (hasErrors(errors)) return
+    run('profile', async () => {
+      const updated = await saveProfile(profileBody(form))
+      setForm(profileForm(updated)); dirtyRef.current = false; setDirty(false)
+      setMessage('Cambios guardados correctamente.')
+    }, setProfileError)
+  }
+  function updatePassword() {
+    if (operation.current) return
+    const errors = passwordErrors(passwords)
+    setPassFields(errors); setPassError('')
+    if (hasErrors(errors)) return
+    run('password', () => changePassword({ currentPassword: passwords.currentPassword, newPassword: passwords.newPassword }), setPassError)
+  }
+  const locked = loading || Boolean(busy)
+  const profileLocked = locked || Boolean(refreshError)
+  return <main className="ecm-account">
+    <h1>Mi Cuenta</h1>
+    <header className="ecm-account__hero"><div className="ecm-account__avatar" aria-hidden="true">{user.name.trim().slice(0, 1).toUpperCase()}</div><h2>{user.name}</h2><p>Tutor de PetPass</p></header>
+    <form className="ecm-account__form" onSubmit={event => { event.preventDefault(); save() }} noValidate>
+      <section className="ecm-account__card" aria-labelledby="ecm-personal">
+        <h2 id="ecm-personal">Datos personales</h2>
+        {loading && <AuthNotice type="info">Actualizando tus datos…</AuthNotice>}
+        <AuthNotice>{refreshError}</AuthNotice>
+        {dirty && <p className="ecm-account__hint">Tienes cambios sin guardar. Puedes guardarlos o descartarlos al actualizar.</p>}
+        <Button variant="secondary" disabled={locked} onClick={() => load(true)}>{dirty ? 'Descartar y actualizar' : 'Actualizar datos'}</Button>
+        <AuthField label="Nombre completo *" value={form.name} onChange={v => change('name', v)} error={profileFields.name} disabled={profileLocked} maxLength={100}/>
+        <AuthField label="Correo electrónico" value={user.email} readOnly hint="Vinculado a tu cuenta. No se puede modificar."/>
+        <PhoneField label="Teléfono / WhatsApp *" value={form.phone} onChange={v => change('phone', v)} error={profileFields.phone} disabled={profileLocked}/>
+        <AuthSelect label="Zona de residencia" value={form.zone} options={ZONE_OPTIONS} onChange={v => change('zone', v)} disabled={profileLocked}/>
+        {form.zone === OTHER_ZONE && <AuthField label="Especifica tu zona" value={form.otherZone} onChange={v => change('otherZone', v)} error={profileFields.zone} disabled={profileLocked} maxLength={100} placeholder="Ej. Villa Fátima"/>}
+        <PhoneField label="Contacto de emergencia (opcional)" value={form.emergencyContact} onChange={v => change('emergencyContact', v)} error={profileFields.emergencyContact} disabled={profileLocked} optional/>
       </section>
-
-      {/* CIERRE DE SESIÓN */}
-      <footer className="account-page__footer">
-        <Button
-          variant="secondary"
-          disabled={busy}
-          onClick={() => run(logout)}
-        >
-          Cerrar sesión
-        </Button>
-      </footer>
-    </div>
-  );
+      <section className="ecm-account__card" aria-labelledby="ecm-privacy">
+        <h2 id="ecm-privacy">Privacidad</h2>
+        <p className="ecm-account__hint">Elige qué información se podrá mostrar en el perfil público de tu mascota cuando esté habilitado.</p>
+        <label className="ecm-account__consent"><input type="checkbox" checked={form.shareName} onChange={e => change('shareName', e.target.checked)} disabled={profileLocked}/>Compartir mi nombre</label>
+        <label className="ecm-account__consent"><input type="checkbox" checked={form.sharePhone} onChange={e => change('sharePhone', e.target.checked)} disabled={profileLocked}/>Compartir mi teléfono</label>
+      </section>
+              <AuthNotice>{profileError}</AuthNotice>
+        <Button type="submit" disabled={profileLocked}>{busy === 'profile' ? 'Guardando…' : 'Guardar cambios'}</Button>
+        <AuthNotice type="success">{message}</AuthNotice>
+    </form>
+    <form className="ecm-account__card" onSubmit={event => { event.preventDefault(); updatePassword() }} noValidate aria-labelledby="ecm-security">
+      <h2 id="ecm-security">Seguridad de la cuenta</h2>
+      <p className="ecm-account__hint">Al cambiar tu contraseña se cerrarán todas tus sesiones.</p>
+      <AuthField label="Contraseña actual" type="password" value={passwords.currentPassword} onChange={v => changePass('currentPassword', v)} autoComplete="current-password" error={passFields.currentPassword} disabled={locked}/>
+      <AuthField label="Nueva contraseña" type="password" value={passwords.newPassword} onChange={v => changePass('newPassword', v)} autoComplete="new-password" hint="Entre 8 y 128 caracteres." error={passFields.newPassword} disabled={locked}/>
+      <AuthField label="Confirmar nueva contraseña" type="password" value={passwords.confirm} onChange={v => changePass('confirm', v)} autoComplete="new-password" error={passFields.confirm} disabled={locked}/>
+      <AuthNotice>{passError}</AuthNotice>
+      <Button type="submit" disabled={locked}>{busy === 'password' ? 'Actualizando…' : 'Cambiar contraseña'}</Button>
+    </form>
+    <AuthNotice>{logoutError}</AuthNotice>
+    <Button variant="secondary" onClick={() => run('logout', logout, setLogoutError)} disabled={locked}>{busy === 'logout' ? 'Cerrando…' : 'Cerrar sesión'}</Button>
+  </main>
 }
-
 export default AccountPage;

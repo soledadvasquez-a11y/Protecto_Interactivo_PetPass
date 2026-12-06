@@ -174,3 +174,8 @@
   line-height: 1.5;
   color: #6B7280;
 }
+
+/* ECM: el nombre real del tutor siempre se lee por encima de la decoración. */
+.home-page__welcome-text { position: relative; z-index: 1; min-width: 0; width: 100%; }
+.home-page__welcome-text h1 { overflow-wrap: anywhere; }
+.home-page__welcome-paw { z-index: 0; opacity: .23; }

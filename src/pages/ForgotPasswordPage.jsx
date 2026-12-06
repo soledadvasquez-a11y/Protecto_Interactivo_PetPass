@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 
 import Button from '../components/Button/Button.jsx';
+import { AuthNotice } from '../components/AuthFields.jsx';
 
 import './ForgotPasswordPage.css';
 
@@ -28,22 +29,14 @@ function ForgotPasswordPage() {
         <div className="forgot-page__box">
           <h1>Recuperar contraseña</h1>
 
-          <p className="forgot-page__description">
-            El envío de correos para recuperar la contraseña
-            todavía no está habilitado.
-
-            No se ha enviado ninguna solicitud.
-
-            Si tienes acceso a tu cuenta, puedes cambiar tu
-            contraseña desde la sección Mi Cuenta.
-          </p>
+          <AuthNotice type="info">La recuperación por correo todavía no está disponible. No se ha enviado ninguna solicitud. Si tienes acceso a tu cuenta, cambia la contraseña desde Mi Cuenta.</AuthNotice>
 
           <div className="forgot-page__form">
             <Button
               variant="primary"
               onClick={() => navigate('/login')}
             >
-              Volver al login
+              Volver al inicio de sesión
             </Button>
           </div>
         </div>

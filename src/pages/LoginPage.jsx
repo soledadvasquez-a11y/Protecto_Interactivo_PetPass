@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
-import FormField from '../components/FormField/FormField.jsx';
+import { AuthField, AuthNotice } from '../components/AuthFields.jsx';
+import { emailError, errorMessage } from '../utils/authForms.js';
 import Button from '../components/Button/Button.jsx';
 
 import { useAuth } from '../auth/AuthContext.js';
@@ -16,6 +17,7 @@ function LoginPage() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fields, setFields] = useState({});
 
   const pending = useRef(false);
 
@@ -24,30 +26,36 @@ function LoginPage() {
     password: '',
   });
 
-  const handleChange = (field) => (event) => {
+  const handleChange = (field) => (value) => {
     setFormData((current) => ({
       ...current,
-      [field]: event.target.value,
+      [field]: value,
     }));
+    setFields(old => ({...old, [field]: ''}));
+    setError('');
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async (event) => {
+    event.preventDefault();
     // Evitar solicitudes duplicadas.
     if (pending.current) return;
 
+    const errors = {email: emailError(formData.email), password: !formData.password ? 'Introduce tu contraseña.' : ''};
+    setFields(errors); setError('');
+    if (errors.email || errors.password) return;
     pending.current = true;
     setBusy(true);
     setError('');
 
     try {
       // Validar correo y contraseña con la API.
-      await login(formData);
+      await login({ ...formData, email: formData.email.trim() });
 
       // Navegar solamente si el backend acepta el login.
       navigate('/home', { replace: true });
     } catch (e) {
       setError(
-        e.message || 'No se pudo iniciar sesión'
+        errorMessage(e, 'No se pudo iniciar sesión.')
       );
     } finally {
       pending.current = false;
@@ -107,26 +115,14 @@ function LoginPage() {
         <div className="login-page__box">
           <h1>LOGIN</h1>
 
-          <div className="login-page__form">
-            <FormField
-              label=""
-              type="email"
-              value={formData.email}
-              placeholder="Correo"
-              onChange={handleChange('email')}
-            />
-
-            <FormField
-              label=""
-              type="password"
-              value={formData.password}
-              placeholder="Contraseña"
-              onChange={handleChange('password')}
-            />
+          <form className="login-page__form" onSubmit={handleLogin} noValidate>
+            <AuthField label="Correo electrónico" type="email" value={formData.email} onChange={handleChange('email')} autoComplete="email" placeholder="Correo" error={fields.email} disabled={busy}/>
+            <AuthField label="Contraseña" type="password" value={formData.password} onChange={handleChange('password')} autoComplete="current-password" placeholder="Contraseña" error={fields.password} disabled={busy}/>
 
             <button
               type="button"
               className="login-page__text-action"
+              disabled={busy}
               onClick={() =>
                 navigate('/recuperar-contrasena')
               }
@@ -135,16 +131,12 @@ function LoginPage() {
             </button>
 
             {/* Mostrar errores reales del backend */}
-            {error && (
-              <p role="alert">
-                {error}
-              </p>
-            )}
+            <AuthNotice>{error}</AuthNotice>
 
             <Button
               variant="primary"
               disabled={busy}
-              onClick={handleLogin}
+              type="submit"
             >
               {busy
                 ? 'Ingresando…'
@@ -154,13 +146,14 @@ function LoginPage() {
             <button
               type="button"
               className="login-page__register"
+              disabled={busy}
               onClick={() =>
                 navigate('/registro-tutor')
               }
             >
               ¿Aún no tienes cuenta? Regístrate
             </button>
-          </div>
+          </form>
         </div>
       </section>
     </main>
