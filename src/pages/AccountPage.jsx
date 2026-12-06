@@ -250,6 +250,15 @@ function AccountPage() {
           >
             {busy ? 'Guardando…' : 'Guardar cambios'}
           </Button>
+
+          {message && (
+            <p
+              className="account-page__success"
+              role="status"
+            >
+              {message}
+            </p>
+          )}
         </form>
 
         {/* FORMULARIO DE CONTRASEÑA */}
@@ -306,11 +315,6 @@ function AccountPage() {
           </p>
         )}
 
-        {message && (
-          <p role="status">
-            {message}
-          </p>
-        )}
       </section>
 
       {/* CIERRE DE SESIÓN */}

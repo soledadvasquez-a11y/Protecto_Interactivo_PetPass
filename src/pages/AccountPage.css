@@ -210,3 +210,17 @@
   font-size: 14px;
   border-radius: 20px;
 }
+/* ECM - Confirmación de actualización del perfil */
+.account-page__success {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background-color: #e8f5e9;
+  color: #25633c;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
