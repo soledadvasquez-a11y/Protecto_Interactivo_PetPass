@@ -472,21 +472,21 @@ await request(
 console.log('\n=== RECURSOS PETPASS ===')
 
 await request(
-  'Bloqueo temporal mascotas',
+  'Mascotas requieren sesión',
   '/mascotas',
-  503
+  401
 )
 
 await request(
-  'Bloqueo temporal historial',
+  'Historial requiere sesión',
   '/mascotas/1/historial',
-  503
+  401
 )
 
 await request(
-  'Bloqueo temporal alertas',
+  'Feed público de alertas',
   '/alertas',
-  503
+  200
 )
 
 await request(

@@ -1,7 +1,9 @@
+import { requireAuth } from '../middleware/requireAuth.js';
 import { Router } from 'express';
 
 import {
   createMedicalRecord,
+  deleteMedicalRecord,
   getMedicalRecordsByPet,
   getMedicalRecordById,
   updateMedicalRecord,
@@ -11,6 +13,7 @@ const petHistoryRouter = Router({
   mergeParams: true,
 });
 
+petHistoryRouter.use(requireAuth);
 petHistoryRouter.get(
   '/',
   getMedicalRecordsByPet
@@ -22,6 +25,8 @@ petHistoryRouter.post(
 );
 
 const medicalRecordsRouter = Router();
+medicalRecordsRouter.use(requireAuth);
+medicalRecordsRouter.delete('/:id', deleteMedicalRecord);
 
 medicalRecordsRouter.get(
   '/:id',
