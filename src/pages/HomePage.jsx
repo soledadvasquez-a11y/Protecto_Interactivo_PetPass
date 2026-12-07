@@ -113,8 +113,7 @@ function HomePage() {
           <h2>Mis Mascotas</h2>
 
           <p>
-            La propiedad de mascotas se habilitará
-            al completar la Parte 4 de ECM.
+            Consulta y administra las mascotas de tu cuenta.
           </p>
           {loading && (
             <div className="home-page__empty">
