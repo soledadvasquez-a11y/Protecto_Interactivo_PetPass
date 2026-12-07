@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Printer, FileDown, ExternalLink } from 'lucide-react';
+import { Printer, FileDown, ExternalLink, Copy } from 'lucide-react';
 import QRCode from 'react-qr-code';
 
 import Button from '../components/Button/Button.jsx';
@@ -25,6 +25,7 @@ function DigitalCardPage() {
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
+  const [copyResult, setCopyResult] = useState(null);
 
   // Cargar los datos de la mascota desde la API
   useEffect(() => {
@@ -34,6 +35,7 @@ function DigitalCardPage() {
       setLoading(true);
       setError('');
       setPet(null);
+      setCopyResult(null);
 
       try {
         const response = await apiFetch(`/api/mascotas/${id}`);
@@ -67,6 +69,25 @@ function DigitalCardPage() {
   // Abrir la ventana de impresión del navegador
   const handlePrint = () => {
     window.print();
+  };
+
+  // Copiar el enlace público, con alternativa manual para HTTP local
+  const handleCopyPublicLink = async () => {
+    const url = profileUrl(pet?.publicId);
+    if (!url) return;
+
+    setCopyResult(null);
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Portapapeles no disponible');
+      }
+
+      await navigator.clipboard.writeText(url);
+      setCopyResult({ url, manual: false });
+    } catch {
+      setCopyResult({ url, manual: true });
+    }
   };
 
   // Generar y descargar directamente el carnet en PDF
@@ -333,6 +354,37 @@ function DigitalCardPage() {
           <ExternalLink size={20} aria-hidden="true" />
           <span>Ver perfil público</span>
         </Button>
+
+        {/* Copiar enlace público */}
+        <Button
+          variant="secondary"
+          disabled={!publicUrl}
+          onClick={handleCopyPublicLink}
+        >
+          <Copy size={20} aria-hidden="true" />
+          <span>Copiar enlace público</span>
+        </Button>
+
+        {copyResult && copyResult.url === publicUrl && (
+          <>
+            <p className="digital-card-page__copy-message" role="status">
+              {copyResult.manual
+                ? 'Selecciona y copia manualmente el enlace.'
+                : 'Enlace copiado correctamente.'}
+            </p>
+
+            {copyResult.manual && (
+              <input
+                className="digital-card-page__public-link"
+                aria-label="Enlace público del carnet"
+                type="text"
+                value={publicUrl}
+                readOnly
+                onFocus={(event) => event.target.select()}
+              />
+            )}
+          </>
+        )}
 
         {/* Error de descarga */}
         {downloadError && (
