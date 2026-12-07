@@ -1,213 +1,35 @@
-import db from '../db.js';
-
-const MEDICAL_TYPES = [
-  'vaccine',
-  'deworming',
-  'consultation',
-];
-
-function parseNumericId(value) {
-  const id = Number(value);
-  return Number.isNaN(id) ? null : id;
+import db from '../db.js'
+import { endpoint, body, id, text, option, date, ownPet, fail } from '../utils/resources.js'
+const types=['vaccine','deworming','consultation']
+function ownRecord(key, userId) {
+  const row=db.prepare('SELECT m.* FROM medical_records m JOIN pets p ON p.id=m.petId WHERE m.id=? AND p.ownerId=?').get(key,userId)
+  if (!row) fail(404,'Registro médico no encontrado')
+  return row
 }
-
-function validateMedicalPayload(body) {
-  if (!MEDICAL_TYPES.includes(body.type)) {
-    return 'Tipo de registro no válido';
-  }
-
-  if (!body.title?.trim()) {
-    return 'El título es obligatorio';
-  }
-
-  if (!body.date) {
-    return 'La fecha es obligatoria';
-  }
-
-  return '';
+function values(input,previous={}) {
+  const take=key=>Object.hasOwn(input,key)?input[key]:previous[key]
+  const day=date(take('date'),'Fecha',true), next=date(take('nextDate'),'Próxima fecha')
+  if(next && next<day) fail(400,'La próxima fecha no puede ser anterior al registro')
+  return [option(take('type'),types,'Tipo'),text(take('title'),'Título',150,true),day,next,text(take('place'),'Lugar',200),text(take('description'),'Descripción',2000)]
 }
-
-function findMedicalRecord(id) {
-  return db
-    .prepare(
-      'SELECT * FROM medical_records WHERE id = ?'
-    )
-    .get(id);
-}
-
-export function getMedicalRecordsByPet(req, res) {
-  const petId = parseNumericId(req.params.petId);
-
-  if (petId === null) {
-    return res.status(400).json({
-      error: 'El id de mascota debe ser un número',
-    });
-  }
-
-  const petExists = db
-    .prepare('SELECT id FROM pets WHERE id = ?')
-    .get(petId);
-
-  if (!petExists) {
-    return res.status(404).json({
-      error: 'Mascota no encontrada',
-    });
-  }
-
-  const type = req.query.type;
-
-  if (type && !MEDICAL_TYPES.includes(type)) {
-    return res.status(400).json({
-      error: 'Tipo de registro no válido',
-    });
-  }
-
-  const rows = type
-    ? db
-        .prepare(`
-          SELECT *
-          FROM medical_records
-          WHERE petId = ? AND type = ?
-          ORDER BY id ASC
-        `)
-        .all(petId, type)
-    : db
-        .prepare(`
-          SELECT *
-          FROM medical_records
-          WHERE petId = ?
-          ORDER BY id ASC
-        `)
-        .all(petId);
-
-  return res.json(rows);
-}
-
-export function getMedicalRecordById(req, res) {
-  const id = parseNumericId(req.params.id);
-
-  if (id === null) {
-    return res.status(400).json({
-      error: 'El id debe ser un número',
-    });
-  }
-
-  const record = findMedicalRecord(id);
-
-  if (!record) {
-    return res.status(404).json({
-      error: 'Registro médico no encontrado',
-    });
-  }
-
-  return res.json(record);
-}
-
-export function createMedicalRecord(req, res) {
-  const petId = parseNumericId(req.params.petId);
-
-  if (petId === null) {
-    return res.status(400).json({
-      error: 'El id de mascota debe ser un número',
-    });
-  }
-
-  const petExists = db
-    .prepare('SELECT id FROM pets WHERE id = ?')
-    .get(petId);
-
-  if (!petExists) {
-    return res.status(404).json({
-      error: 'Mascota no encontrada',
-    });
-  }
-
-  const validationError = validateMedicalPayload(
-    req.body
-  );
-
-  if (validationError) {
-    return res.status(400).json({
-      error: validationError,
-    });
-  }
-
-  const result = db
-    .prepare(`
-      INSERT INTO medical_records (
-        petId,
-        type,
-        title,
-        date,
-        nextDate,
-        place,
-        description
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `)
-    .run(
-      petId,
-      req.body.type,
-      req.body.title.trim(),
-      req.body.date,
-      req.body.nextDate || '',
-      req.body.place?.trim() || '',
-      req.body.description?.trim() || ''
-    );
-
-  const newRecord = findMedicalRecord(
-    Number(result.lastInsertRowid)
-  );
-
-  return res.status(201).json(newRecord);
-}
-
-export function updateMedicalRecord(req, res) {
-  const id = parseNumericId(req.params.id);
-
-  if (id === null) {
-    return res.status(400).json({
-      error: 'El id debe ser un número',
-    });
-  }
-
-  const currentRecord = findMedicalRecord(id);
-
-  if (!currentRecord) {
-    return res.status(404).json({
-      error: 'Registro médico no encontrado',
-    });
-  }
-
-  const validationError = validateMedicalPayload(
-    req.body
-  );
-
-  if (validationError) {
-    return res.status(400).json({
-      error: validationError,
-    });
-  }
-
-  db.prepare(`
-    UPDATE medical_records
-    SET
-      type = ?,
-      title = ?,
-      date = ?,
-      nextDate = ?,
-      place = ?,
-      description = ?
-    WHERE id = ?
-  `).run(
-    req.body.type,
-    req.body.title.trim(),
-    req.body.date,
-    req.body.nextDate || '',
-    req.body.place?.trim() || '',
-    req.body.description?.trim() || '',
-    id
-  );
-
-  return res.json(findMedicalRecord(id));
-}
+export const getMedicalRecordsByPet=endpoint((req,res)=>{
+  const key=id(req.params.petId);ownPet(key,req.user.id)
+  const type=req.query.type
+  res.json(type?db.prepare('SELECT * FROM medical_records WHERE petId=? AND type=? ORDER BY id').all(key,option(type,types,'Tipo')):db.prepare('SELECT * FROM medical_records WHERE petId=? ORDER BY id').all(key))
+})
+export const getMedicalRecordById=endpoint((req,res)=>res.json(ownRecord(id(req.params.id),req.user.id)))
+export const createMedicalRecord=endpoint((req,res)=>{
+  const key=id(req.params.petId);ownPet(key,req.user.id)
+  const result=db.prepare('INSERT INTO medical_records(petId,type,title,date,nextDate,place,description) VALUES(?,?,?,?,?,?,?)').run(key,...values(body(req)))
+  res.status(201).json(ownRecord(Number(result.lastInsertRowid),req.user.id))
+})
+export const updateMedicalRecord=endpoint((req,res)=>{
+  const key=id(req.params.id), previous=ownRecord(key,req.user.id)
+  db.prepare('UPDATE medical_records SET type=?,title=?,date=?,nextDate=?,place=?,description=? WHERE id=?').run(...values(body(req),previous),key)
+  res.json(ownRecord(key,req.user.id))
+})
+export const deleteMedicalRecord=endpoint((req,res)=>{
+  const key=id(req.params.id);ownRecord(key,req.user.id)
+  db.prepare('DELETE FROM medical_records WHERE id=?').run(key)
+  res.status(204).send()
+})

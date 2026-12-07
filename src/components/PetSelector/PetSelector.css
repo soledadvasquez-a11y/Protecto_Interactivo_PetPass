@@ -72,18 +72,21 @@ button.pet-selector:active {
   pointer-events: none !important;
 }
 
-/* Solo si es una foto subida por el usuario ocupa todo el círculo */
+/* Las fotografías llenan el círculo; los iconos conservan su espacio. */
+.pet-selector__circle--photo {
+  padding: 0 !important;
+}
+
 .pet-selector__photo {
   width: 100% !important;
   height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
   object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 50% !important;
   display: block !important;
-}
-/* Si es foto real subida por el usuario ocupa todo el círculo */
-.pet-selector:not(.pet-selector--default) .pet-selector__img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
+  margin: 0 !important;
 }
 
 /* Texto inferior con el nombre */

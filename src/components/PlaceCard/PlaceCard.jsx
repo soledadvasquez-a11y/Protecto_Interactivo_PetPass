@@ -1,3 +1,4 @@
+
 import './PlaceCard.css';
 
 const placeConfig = {
@@ -28,8 +29,7 @@ function PlaceCard({
   onAction,
 }) {
   const config =
-    placeConfig[type] ||
-    placeConfig.veterinary;
+    placeConfig[type] || placeConfig.veterinary;
 
   return (
     <article
@@ -37,9 +37,7 @@ function PlaceCard({
       onClick={onClick}
     >
       <div className="place-card__header">
-
         <div className="place-card__type">
-
           <span
             className="place-card__icon"
             aria-hidden="true"
@@ -47,10 +45,7 @@ function PlaceCard({
             {config.icon}
           </span>
 
-          <span>
-            {config.label}
-          </span>
-
+          <span>{config.label}</span>
         </div>
 
         {distance && (
@@ -58,7 +53,6 @@ function PlaceCard({
             {distance}
           </span>
         )}
-
       </div>
 
       <h3 className="place-card__name">
@@ -71,16 +65,15 @@ function PlaceCard({
         </p>
       )}
 
-      {description && (
-        <p className="place-card__description">
-          {description}
+      {schedule && (
+        <p className="place-card__schedule">
+          <strong>Horario:</strong> {schedule}
         </p>
       )}
 
-      {schedule && (
-        <p className="place-card__schedule">
-          <strong>Horario:</strong>{' '}
-          {schedule}
+      {description && (
+        <p className="place-card__description">
+          {description}
         </p>
       )}
 
@@ -96,7 +89,6 @@ function PlaceCard({
           Ver lugar
         </button>
       )}
-
     </article>
   );
 }

@@ -1,290 +1,57 @@
-import db from '../db.js';
-
-const ALERT_TYPES = [
-  'lost',
-  'adoption',
-  'emergency',
-];
-
-const ALERT_ZONES = [
-  'sopocachi',
-  'miraflores',
-  'zona-sur',
-  'el-alto',
-  'centro',
-];
-
-const ALERT_STATUSES = [
-  'active',
-  'resolved',
-];
-
-const ZONE_LABELS = {
-  sopocachi: 'Sopocachi, La Paz',
-  miraflores: 'Miraflores, La Paz',
-  'zona-sur': 'Zona Sur, La Paz',
-  'el-alto': 'El Alto',
-  centro: 'Centro, La Paz',
-};
-
-function parseNumericId(value) {
-  const id = Number(value);
-
-  return Number.isNaN(id) ? null : id;
+import db from '../db.js'
+import { endpoint, body, id, text, option, date, photo, ownPet, fail, transaction, syncLost } from '../utils/resources.js'
+const types=['lost','adoption','emergency'], zones=['sopocachi','miraflores','zona-sur','el-alto','centro'], statuses=['active','resolved']
+const labels={sopocachi:'Sopocachi, La Paz',miraflores:'Miraflores, La Paz','zona-sur':'Zona Sur, La Paz','el-alto':'El Alto',centro:'Centro, La Paz'}
+function find(key) { return db.prepare('SELECT * FROM alerts WHERE id=? AND authorId IS NOT NULL').get(key) }
+function own(key,userId) {const row=find(key);if(!row||row.authorId!==userId)fail(404,'Alerta no encontrada');return row}
+function output(row,userId) {
+  // El contacto de una alerta es información escrita expresamente para publicar; jamás copiar el teléfono de cuenta.
+  const canEdit=row.authorId===userId
+  const result={...row,petId:canEdit?row.petId:null,canEdit};delete result.authorId
+  return result
 }
-
-function validateAlertPayload(body) {
-  if (!ALERT_TYPES.includes(body.type)) {
-    return 'Tipo de alerta no válido';
-  }
-
-  if (!ALERT_ZONES.includes(body.zone)) {
-    return 'Zona no válida';
-  }
-
-  if (!body.description?.trim()) {
-    return 'La descripción es obligatoria';
-  }
-
-  return '';
+function values(input, userId, previous={}) {
+  const take=key=>Object.hasOwn(input,key)?input[key]:previous[key]
+  const type=option(take('type'),types,'Tipo'),zone=option(take('zone'),zones,'Zona')
+  const raw=take('petId');const chosen=raw==null||raw===''?null:ownPet(id(raw),userId)
+  const pet=type==='lost'?chosen:null
+  const petName=type==='emergency'?'Emergencia':pet?.name||text(take('petName'),'Nombre',100)|| (type==='lost'?'Mascota perdida':'En adopción')
+  const image=pet ? (pet.photo ?? null) : (Object.hasOwn(input,'photo')?photo(input.photo):previous.petId ? null : previous.photo??null)
+  const location=text(Object.hasOwn(input,'location')?input.location:previous.zone===zone?previous.location:'','Ubicación',200)||labels[zone]
+  const day=date(take('date')||new Date().toISOString().slice(0,10),'Fecha',true)
+  return [type,pet?.id??null,petName,image,zone,location,day,text(take('description'),'Descripción',2000,true),text(take('contact'),'Contacto público',150)]
 }
-
-function findAlert(id) {
-  return db
-    .prepare('SELECT * FROM alerts WHERE id = ?')
-    .get(id);
-}
-
-function syncPetLostStatus(petId) {
-  if (petId === null || petId === undefined) {
-    return;
-  }
-
-  const activeLostAlert = db
-    .prepare(`
-      SELECT id
-      FROM alerts
-      WHERE
-        petId = ?
-        AND type = 'lost'
-        AND status = 'active'
-      LIMIT 1
-    `)
-    .get(petId);
-
-  db.prepare(`
-    UPDATE pets
-    SET status = ?
-    WHERE id = ?
-  `).run(
-    activeLostAlert ? 'lost' : 'normal',
-    petId
-  );
-}
-
-export function getAlerts(req, res) {
-  const type = req.query.type;
-  const zone = req.query.zone;
-
-  if (type && !ALERT_TYPES.includes(type)) {
-    return res.status(400).json({
-      error: 'Tipo de alerta no válido',
-    });
-  }
-
-  if (zone && !ALERT_ZONES.includes(zone)) {
-    return res.status(400).json({
-      error: 'Zona no válida',
-    });
-  }
-
-  const conditions = [];
-  const params = [];
-
-  if (type) {
-    conditions.push('type = ?');
-    params.push(type);
-  }
-
-  if (zone) {
-    conditions.push('zone = ?');
-    params.push(zone);
-  }
-
-  let sql = 'SELECT * FROM alerts';
-
-  if (conditions.length > 0) {
-    sql += ` WHERE ${conditions.join(' AND ')}`;
-  }
-
-  sql += ' ORDER BY id ASC';
-
-  const rows = db.prepare(sql).all(...params);
-
-  return res.json(rows);
-}
-
-export function getAlertById(req, res) {
-  const id = parseNumericId(req.params.id);
-
-  if (id === null) {
-    return res.status(400).json({
-      error: 'El id debe ser un número',
-    });
-  }
-
-  const alert = findAlert(id);
-
-  if (!alert) {
-    return res.status(404).json({
-      error: 'Alerta no encontrada',
-    });
-  }
-
-  return res.json(alert);
-}
-
-export function createAlert(req, res) {
-  const validationError = validateAlertPayload(
-    req.body
-  );
-
-  if (validationError) {
-    return res.status(400).json({
-      error: validationError,
-    });
-  }
-
-  let selectedPet = null;
-
-  if (
-    req.body.petId !== null &&
-    req.body.petId !== undefined &&
-    req.body.petId !== ''
-  ) {
-    const petId = parseNumericId(req.body.petId);
-
-    if (petId === null) {
-      return res.status(400).json({
-        error: 'El id de mascota debe ser un número',
-      });
-    }
-
-    selectedPet = db
-      .prepare('SELECT * FROM pets WHERE id = ?')
-      .get(petId);
-
-    if (!selectedPet) {
-      return res.status(404).json({
-        error: 'Mascota no encontrada',
-      });
-    }
-  }
-
-  const type = req.body.type;
-
-  const petId =
-    type === 'lost' && selectedPet
-      ? selectedPet.id
-      : null;
-
-  const petName =
-    type === 'lost'
-      ? selectedPet?.name ||
-        req.body.petName?.trim() ||
-        'Mascota perdida'
-      : type === 'adoption'
-        ? req.body.petName?.trim() ||
-          'En adopción'
-        : 'Emergencia';
-
-  const photo =
-    type === 'lost'
-      ? selectedPet?.photo || req.body.photo || null
-      : req.body.photo || null;
-
-  const location =
-    req.body.location?.trim() ||
-    ZONE_LABELS[req.body.zone];
-
-  const date =
-    req.body.date ||
-    new Date().toISOString().slice(0, 10);
-
-  const result = db
-    .prepare(`
-      INSERT INTO alerts (
-        type,
-        petId,
-        petName,
-        photo,
-        zone,
-        location,
-        date,
-        description,
-        contact,
-        status
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
-    `)
-    .run(
-      type,
-      petId,
-      petName,
-      photo,
-      req.body.zone,
-      location,
-      date,
-      req.body.description.trim(),
-      req.body.contact?.trim() || ''
-    );
-
-  const newAlert = findAlert(
-    Number(result.lastInsertRowid)
-  );
-
-  if (newAlert.type === 'lost') {
-    syncPetLostStatus(newAlert.petId);
-  }
-
-  return res.status(201).json(newAlert);
-}
-
-export function updateAlert(req, res) {
-  const id = parseNumericId(req.params.id);
-
-  if (id === null) {
-    return res.status(400).json({
-      error: 'El id debe ser un número',
-    });
-  }
-
-  const currentAlert = findAlert(id);
-
-  if (!currentAlert) {
-    return res.status(404).json({
-      error: 'Alerta no encontrada',
-    });
-  }
-
-  const nextStatus =
-    req.body.status ?? currentAlert.status;
-
-  if (!ALERT_STATUSES.includes(nextStatus)) {
-    return res.status(400).json({
-      error: 'Estado de alerta no válido',
-    });
-  }
-
-  db.prepare(`
-    UPDATE alerts
-    SET status = ?
-    WHERE id = ?
-  `).run(nextStatus, id);
-
-  if (currentAlert.type === 'lost') {
-    syncPetLostStatus(currentAlert.petId);
-  }
-
-  return res.json(findAlert(id));
-}
+export const getAlerts=endpoint((req,res)=>{
+  const userId=req.user?.id, {type,zone,mine}=req.query
+  if(mine!==undefined&&mine!=='1')fail(400,'Filtro mine inválido')
+  if(mine==='1'&&!userId)fail(401,'Inicia sesión para continuar')
+  const conditions=['authorId IS NOT NULL'],args=[]
+  if(type){conditions.push('type=?');args.push(option(type,types,'Tipo'))}
+  if(zone){conditions.push('zone=?');args.push(option(zone,zones,'Zona'))}
+  if(mine==='1'){conditions.push('authorId=?');args.push(userId)}
+  res.json(db.prepare(`SELECT * FROM alerts WHERE ${conditions.join(' AND ')} ORDER BY id DESC`).all(...args).map(row=>output(row,userId)))
+})
+export const getAlertById=endpoint((req,res)=>{const row=find(id(req.params.id));if(!row)fail(404,'Alerta no encontrada');res.json(output(row,req.user?.id))})
+export const createAlert=endpoint((req,res)=>{
+  const data=values(body(req),req.user.id)
+  const row=transaction(()=>{
+    const result=db.prepare(`INSERT INTO alerts(type,petId,petName,photo,zone,location,date,description,contact,status,authorId) VALUES(?,?,?,?,?,?,?,?,?,'active',?)`).run(...data,req.user.id)
+    syncLost(data[1]);return find(Number(result.lastInsertRowid))
+  });res.status(201).json(output(row,req.user.id))
+})
+export const updateAlert=endpoint((req,res)=>{
+  const key=id(req.params.id),old=own(key,req.user.id),input=body(req)
+  const status=option(Object.hasOwn(input,'status')?input.status:old.status,statuses,'Estado')
+  if(Object.hasOwn(input,'petId')){const requested=input.petId==null||input.petId===''?null:id(input.petId);if(requested!==old.petId)fail(400,'No se puede cambiar la mascota asociada a una alerta')}
+  if(Object.hasOwn(input,'type')&&input.type!==old.type)fail(400,'No se puede cambiar el tipo de una alerta existente')
+  const data=values(input,req.user.id,old)
+  const row=transaction(()=>{
+    db.prepare('UPDATE alerts SET type=?,petId=?,petName=?,photo=?,zone=?,location=?,date=?,description=?,contact=?,status=? WHERE id=? AND authorId=?').run(...data,status,key,req.user.id)
+    syncLost(old.petId);syncLost(data[1]);return find(key)
+  });res.json(output(row,req.user.id))
+})
+export const deleteAlert=endpoint((req,res)=>{
+  const key=id(req.params.id),old=own(key,req.user.id)
+  transaction(()=>{db.prepare('DELETE FROM alerts WHERE id=? AND authorId=?').run(key,req.user.id);syncLost(old.petId)})
+  res.status(204).send()
+})

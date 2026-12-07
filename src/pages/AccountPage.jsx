@@ -1,159 +1,129 @@
-import { useState } from 'react';
-import FormField from '../components/FormField/FormField.jsx';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AuthField, AuthNotice, AuthSelect, PhoneField } from '../components/AuthFields.jsx';
 import Button from '../components/Button/Button.jsx';
-import ConfirmationModal from '../components/ConfirmationModal/ConfirmationModal.jsx';
+import { useAuth } from '../auth/AuthContext.js';
+import { OTHER_ZONE, ZONE_OPTIONS, profileForm, profileErrors, profileBody, passwordErrors, hasErrors, errorMessage } from '../utils/authForms.js';
 import './AccountPage.css';
+import './AccountAuthUx.css';
 
 function AccountPage() {
-  const [formData, setFormData] = useState({
-    name: 'Tutor PetPass',
-    email: 'tutor@petpass.com',
-    phone: '70000000',
-    zone: 'sopocachi',
-    emergencyContact: '',
-  });
+  const { user, refreshProfile, saveProfile, changePassword, logout } = useAuth()
+  const [form, setForm] = useState(() => profileForm(user))
+  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirm: '' })
+  const [loading, setLoading] = useState(true)
+  const [refreshError, setRefreshError] = useState('')
+  const [busy, setBusy] = useState('')
+  const [dirty, setDirty] = useState(false)
+  const [profileFields, setProfileFields] = useState({})
+  const [passFields, setPassFields] = useState({})
+  const [profileError, setProfileError] = useState('')
+  const [passError, setPassError] = useState('')
+  const [logoutError, setLogoutError] = useState('')
+  const [message, setMessage] = useState('')
+  const dirtyRef = useRef(false)
+  const operation = useRef('')
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Cargar al entrar; conservar un borrador si el usuario vuelve a esta pantalla.
+  const load = useCallback(async (discard = false) => {
+    if (operation.current || (dirtyRef.current && !discard)) return
+    operation.current = 'refresh'
+    setLoading(true); setRefreshError(''); setMessage('')
+    try {
+      const fresh = await refreshProfile()
+      setForm(profileForm(fresh))
+      dirtyRef.current = false; setDirty(false)
+      setProfileFields({}); setProfileError('')
+    } catch (e) {
+      setRefreshError(errorMessage(e, 'No se pudo actualizar el perfil.'))
+    } finally {
+      operation.current = ''; setLoading(false)
+    }
+  }, [refreshProfile])
 
-  const handleChange = (field) => (event) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: event.target.value,
-    }));
-  };
+  useEffect(() => {
+    // La ruta se desmonta al salir de Mi Cuenta. Diferir evita setState síncrono en el efecto.
+    let active = true
+    Promise.resolve().then(() => { if (active) void load() })
+    return () => { active = false }
+  }, [load])
 
-  const handleDeleteAccount = () => {
-    setIsDeleteModalOpen(false);
-  };
-
-  return (
-    <div className="account-page">
-      <h1 className="account-page__title">Mi Cuenta</h1>
-
-      {/* Tarjeta verde oliva con avatar central */}
-      <section className="account-page__card">
-        <div className="account-page__avatar-wrapper">
-          <div className="account-page__avatar" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#5e5a57"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="account-page__avatar-icon"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-
-          {/* Icono flotante de cámara */}
-          <button
-            type="button"
-            className="account-page__camera-btn"
-            aria-label="Cambiar foto de perfil"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="#df6d41"
-              className="account-page__btn-icon"
-            >
-              <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
-            </svg>
-          </button>
-        </div>
-
-        <h2 className="account-page__user-name">{formData.name}</h2>
-
-        {/* Formulario usando el componente FormField oficial */}
-        <div className="account-page__form">
-          <FormField
-            label="Nombre completo"
-            name="name"
-            value={formData.name}
-            onChange={handleChange('name')}
-          />
-
-          <FormField
-            label="Teléfono"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange('phone')}
-          />
-
-          <FormField
-            label="Correo"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange('email')}
-          />
-
-          <div className="account-page__address-container">
-            <FormField
-              label="Zona"
-              name="zone"
-              value={formData.zone}
-              onChange={handleChange('zone')}
-            />
-            {/* Icono de edición cuadrado naranja de Figma */}
-            <button
-              type="button"
-              className="account-page__edit-btn"
-              aria-label="Editar zona"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="account-page__btn-icon"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
-            </button>
-          </div>
-
-          <FormField
-            label="Contacto de emergencia (opcional)"
-            name="emergencyContact"
-            value={formData.emergencyContact}
-            onChange={handleChange('emergencyContact')}
-          />
-        </div>
+  function change(field, value) {
+    if (operation.current) return
+    dirtyRef.current = true; setDirty(true)
+    setForm(old => ({ ...old, [field]: value }))
+    setProfileFields(old => ({ ...old, [field === 'otherZone' ? 'zone' : field]: '' }))
+    setProfileError(''); setMessage('')
+  }
+  function changePass(field, value) {
+    if (operation.current) return
+    setPasswords(old => ({ ...old, [field]: value }))
+    setPassFields(old => ({ ...old, [field]: '', ...(field === 'newPassword' ? { confirm: '' } : {}) }))
+    setPassError('')
+  }
+  async function run(kind, action, onError) {
+    if (operation.current) return
+    operation.current = kind; setBusy(kind); onError('')
+    try { await action() } catch (e) { onError(errorMessage(e)) }
+    finally { operation.current = ''; setBusy('') }
+  }
+  function save() {
+    if (operation.current || refreshError) return
+    const errors = profileErrors(form)
+    setProfileFields(errors); setMessage(''); setProfileError('')
+    if (hasErrors(errors)) return
+    run('profile', async () => {
+      const updated = await saveProfile(profileBody(form))
+      setForm(profileForm(updated)); dirtyRef.current = false; setDirty(false)
+      setMessage('Cambios guardados correctamente.')
+    }, setProfileError)
+  }
+  function updatePassword() {
+    if (operation.current) return
+    const errors = passwordErrors(passwords)
+    setPassFields(errors); setPassError('')
+    if (hasErrors(errors)) return
+    run('password', () => changePassword({ currentPassword: passwords.currentPassword, newPassword: passwords.newPassword }), setPassError)
+  }
+  const locked = loading || Boolean(busy)
+  const profileLocked = locked || Boolean(refreshError)
+  return <main className="ecm-account">
+    <h1>Mi Cuenta</h1>
+    <header className="ecm-account__hero"><div className="ecm-account__avatar" aria-hidden="true">{user.name.trim().slice(0, 1).toUpperCase()}</div><h2>{user.name}</h2><p>Tutor de PetPass</p></header>
+    <form className="ecm-account__form" onSubmit={event => { event.preventDefault(); save() }} noValidate>
+      <section className="ecm-account__card" aria-labelledby="ecm-personal">
+        <h2 id="ecm-personal">Datos personales</h2>
+        {loading && <AuthNotice type="info">Actualizando tus datos…</AuthNotice>}
+        <AuthNotice>{refreshError}</AuthNotice>
+        {dirty && <p className="ecm-account__hint">Tienes cambios sin guardar. Puedes guardarlos o descartarlos al actualizar.</p>}
+        <Button variant="secondary" disabled={locked} onClick={() => load(true)}>{dirty ? 'Descartar y actualizar' : 'Actualizar datos'}</Button>
+        <AuthField label="Nombre completo *" value={form.name} onChange={v => change('name', v)} error={profileFields.name} disabled={profileLocked} maxLength={100}/>
+        <AuthField label="Correo electrónico" value={user.email} readOnly hint="Vinculado a tu cuenta. No se puede modificar."/>
+        <PhoneField label="Teléfono / WhatsApp *" value={form.phone} onChange={v => change('phone', v)} error={profileFields.phone} disabled={profileLocked}/>
+        <AuthSelect label="Zona de residencia" value={form.zone} options={ZONE_OPTIONS} onChange={v => change('zone', v)} disabled={profileLocked}/>
+        {form.zone === OTHER_ZONE && <AuthField label="Especifica tu zona" value={form.otherZone} onChange={v => change('otherZone', v)} error={profileFields.zone} disabled={profileLocked} maxLength={100} placeholder="Ej. Villa Fátima"/>}
+        <PhoneField label="Contacto de emergencia (opcional)" value={form.emergencyContact} onChange={v => change('emergencyContact', v)} error={profileFields.emergencyContact} disabled={profileLocked} optional/>
       </section>
-
-      {/* Enlace y botón Eliminar cuenta con el Button oficial */}
-      <footer className="account-page__footer">
-        <a href="#terminos" className="account-page__terms-link">
-          Términos y condiciones
-        </a>
-
-        <Button
-          variant="danger"
-          onClick={() => setIsDeleteModalOpen(true)}
-        >
-          Eliminar cuenta
-        </Button>
-      </footer>
-
-      {/* Modal oficial ConfirmationModal */}
-      <ConfirmationModal
-        isOpen={isDeleteModalOpen}
-        variant="danger"
-        title="Eliminar Cuenta"
-        message="¿Estás seguro de que deseas eliminar tu cuenta? Tendrás que iniciar sesión nuevamente."
-        confirmLabel="Eliminar"
-        cancelLabel="Cancelar"
-        onCancel={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleDeleteAccount}
-      />
-    </div>
-  );
+      <section className="ecm-account__card" aria-labelledby="ecm-privacy">
+        <h2 id="ecm-privacy">Privacidad</h2>
+        <p className="ecm-account__hint">Elige qué información se podrá mostrar en el perfil público de tu mascota cuando esté habilitado.</p>
+        <label className="ecm-account__consent"><input type="checkbox" checked={form.shareName} onChange={e => change('shareName', e.target.checked)} disabled={profileLocked}/>Compartir mi nombre</label>
+        <label className="ecm-account__consent"><input type="checkbox" checked={form.sharePhone} onChange={e => change('sharePhone', e.target.checked)} disabled={profileLocked}/>Compartir mi teléfono</label>
+      </section>
+              <AuthNotice>{profileError}</AuthNotice>
+        <Button type="submit" disabled={profileLocked}>{busy === 'profile' ? 'Guardando…' : 'Guardar cambios'}</Button>
+        <AuthNotice type="success">{message}</AuthNotice>
+    </form>
+    <form className="ecm-account__card" onSubmit={event => { event.preventDefault(); updatePassword() }} noValidate aria-labelledby="ecm-security">
+      <h2 id="ecm-security">Seguridad de la cuenta</h2>
+      <p className="ecm-account__hint">Al cambiar tu contraseña se cerrarán todas tus sesiones.</p>
+      <AuthField label="Contraseña actual" type="password" value={passwords.currentPassword} onChange={v => changePass('currentPassword', v)} autoComplete="current-password" error={passFields.currentPassword} disabled={locked}/>
+      <AuthField label="Nueva contraseña" type="password" value={passwords.newPassword} onChange={v => changePass('newPassword', v)} autoComplete="new-password" hint="Entre 8 y 128 caracteres." error={passFields.newPassword} disabled={locked}/>
+      <AuthField label="Confirmar nueva contraseña" type="password" value={passwords.confirm} onChange={v => changePass('confirm', v)} autoComplete="new-password" error={passFields.confirm} disabled={locked}/>
+      <AuthNotice>{passError}</AuthNotice>
+      <Button type="submit" disabled={locked}>{busy === 'password' ? 'Actualizando…' : 'Cambiar contraseña'}</Button>
+    </form>
+    <AuthNotice>{logoutError}</AuthNotice>
+    <Button variant="secondary" onClick={() => run('logout', logout, setLogoutError)} disabled={locked}>{busy === 'logout' ? 'Cerrando…' : 'Cerrar sesión'}</Button>
+  </main>
 }
-
 export default AccountPage;

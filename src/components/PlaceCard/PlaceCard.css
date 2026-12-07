@@ -1,70 +1,61 @@
+
+/* =========================================
+   PETPASS - PLACE CARD
+   ========================================= */
+
 .place-card {
   width: 100%;
-
+  min-width: 0;
   padding: 20px;
-
   background: var(--color-surface);
-
   border: 1px solid var(--color-border);
-  border-radius: 28px;
-
+  border-radius: 24px;
+  color: var(--color-text);
   font-family: 'Poppins', sans-serif;
-
-  cursor: pointer;
-
+  box-sizing: border-box;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-.place-card:hover {
-  transform: translateY(-2px);
-
-  box-shadow:
-    0 8px 20px
-    rgba(94, 90, 87, 0.12);
+.place-card[style*="cursor: pointer"],
+.place-card:has(.place-card__action) {
+  cursor: pointer;
 }
 
-/* Parque */
+/* Colores por categoría */
+
 .place-card--park {
-  border-left:
-    6px solid var(--color-primary);
+  border-left: 5px solid var(--color-primary);
 }
 
-/* Veterinaria */
 .place-card--veterinary {
-  border-left:
-    6px solid var(--color-info-bg);
+  border-left: 5px solid var(--color-info-bg);
 }
 
-/* Lugar Pet Friendly */
 .place-card--petFriendly {
-  border-left:
-    6px solid var(--color-danger);
+  border-left: 5px solid var(--color-danger);
 }
+
+/* Encabezado */
 
 .place-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
-
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .place-card__type {
   display: inline-flex;
   align-items: center;
-
-  gap: 6px;
-
-  font-size: 12px;
+  gap: 7px;
+  font-size: 11px;
   font-weight: 700;
-
   color: var(--color-info-border);
-
   text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .place-card--park .place-card__type {
@@ -81,80 +72,113 @@
 
 .place-card__icon {
   font-size: 16px;
+  line-height: 1;
 }
 
 .place-card__distance {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-
   color: var(--color-muted);
 }
+
+/* Nombre */
 
 .place-card__name {
   margin: 0;
-
   font-family: 'MuseoModerno', sans-serif;
   font-size: 20px;
   font-weight: 700;
-
+  line-height: 1.4;
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
+
+/* Dirección */
 
 .place-card__address {
-  margin: 6px 0 0;
-
-  font-size: 13px;
+  margin: 9px 0 0;
+  font-size: 12.5px;
   font-weight: 600;
-
+  line-height: 1.6;
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
+
+/* Descripción */
 
 .place-card__description {
   margin: 10px 0 0;
-
-  font-size: 13px;
-  line-height: 1.5;
-
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
+
+/* Horario */
 
 .place-card__schedule {
   margin: 10px 0 0;
-
-  font-size: 13px;
-
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--color-text);
 }
+
+.place-card__schedule strong {
+  font-weight: 700;
+}
+
+/* Botón opcional */
 
 .place-card__action {
   width: 100%;
-
+  min-height: 43px;
   margin-top: 16px;
   padding: 10px 16px;
-
   border: none;
-  border-radius: 20px;
-
+  border-radius: 14px;
   background: var(--color-accent);
   color: var(--color-text);
-
   font-family: 'Poppins', sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .place-card__action:hover {
-  opacity: 0.9;
+  background: #e8ce93;
+  transform: translateY(-1px);
 }
+
+.place-card__action:focus-visible {
+  outline: 3px solid var(--color-info-border);
+  outline-offset: 3px;
+}
+
+/* Responsive */
 
 @media (max-width: 480px) {
   .place-card {
     padding: 16px;
+    border-radius: 20px;
   }
 
   .place-card__name {
     font-size: 18px;
+  }
+
+  .place-card__description,
+  .place-card__schedule,
+  .place-card__address {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-card,
+  .place-card__action {
+    transition: none;
   }
 }

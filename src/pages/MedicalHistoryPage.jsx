@@ -13,6 +13,8 @@ import Button from '../components/Button/Button.jsx';
 
 import { apiFetch } from '../utils/apiFetch.js';
 import './MedicalHistoryPage.css';
+import {resourceRequest} from '../utils/resourceUi.js';
+import '../components/ResourceUx.css';
 
 const EMPTY_MEDICAL_FORM = {
   type: 'vaccine',
@@ -253,6 +255,11 @@ function MedicalHistoryPage() {
     }
   };
 
+  async function removeRecord(record){
+    if(saving||!window.confirm(`¿Eliminar ${record.title}?`))return;
+    setSaving(true);setError('');try{await resourceRequest(`/api/historial/${record.id}`,'DELETE');setMedicalRecords(items=>items.filter(x=>x.id!==record.id));}catch(err){setFormError(err.message);}finally{setSaving(false);}
+  }
+  const nextControls=medicalRecords.filter(r=>r.nextDate&&r.nextDate>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
   return (
     <main className="page medical-history-page">
 
@@ -268,6 +275,8 @@ function MedicalHistoryPage() {
         </div>
       </header>
 
+      {nextControls.length>0&&<p className="resource-next">Próximo control: {nextControls[0].title} · {nextControls[0].nextDate}</p>}
+      {!medicalFormOpen&&formError&&<p role="alert">{formError}</p>}
       {/* FILTROS EN UNA SOLA FILA */}
       <div className="medical-history-page__filters">
         {FILTERS.map((filter) => {
@@ -458,8 +467,7 @@ function MedicalHistoryPage() {
           {!loading &&
             !error &&
             visibleRecords.map((record) => (
-              <MedicalRecordCard
-                key={record.id}
+              <div key={record.id} className="resource-record"><MedicalRecordCard
                 type={record.type}
                 title={record.title}
                 date={record.date}
@@ -469,7 +477,7 @@ function MedicalHistoryPage() {
                 onEdit={() =>
                   handleOpenEditRecord(record)
                 }
-              />
+              /><div className="resource-actions"><button disabled={saving} onClick={()=>removeRecord(record)}>Eliminar registro</button></div></div>
             ))}
 
         </section>
