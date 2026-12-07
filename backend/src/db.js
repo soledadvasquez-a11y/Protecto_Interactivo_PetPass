@@ -1,366 +1,529 @@
+
 import { DatabaseSync } from 'node:sqlite'
+import { randomUUID } from 'node:crypto'
+import process from 'node:process'
+
 import pets from './data/pets.js'
 import medicalRecords from './data/medicalRecords.js'
 import places from './data/places.js'
 import alerts from './data/alerts.js'
 
-const db = new DatabaseSync('petpass.db')
+import {
+  hashPassword,
+  validPassword
+} from './utils/password.js'
+
+// Base independiente para ECM.
+const db = new DatabaseSync(
+  process.env.DB_PATH || 'petpass-ecm.db'
+)
 
 db.exec('PRAGMA foreign_keys = ON')
+db.exec('BEGIN IMMEDIATE')
 
-// =====================================================
-// TABLA PETS
-// =====================================================
-db.exec(`
-  CREATE TABLE IF NOT EXISTS pets (
-    id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL,
-    photo TEXT,
-    species TEXT NOT NULL,
-    breed TEXT,
-    age TEXT,
-    weight TEXT,
-    sex TEXT,
-    color TEXT,
-    birthDate TEXT,
-    status TEXT NOT NULL
-  )
-`)
+try {
+  // =====================================================
+  // ECM - TABLAS DE USUARIOS Y SESIONES
+  // =====================================================
 
-// =====================================================
-// TABLA MEDICAL_RECORDS
-// Si se elimina una mascota, su historial médico
-// también se elimina.
-// =====================================================
-db.exec(`
-  CREATE TABLE IF NOT EXISTS medical_records (
-    id INTEGER PRIMARY KEY,
-    petId INTEGER NOT NULL,
-    type TEXT NOT NULL,
-    title TEXT NOT NULL,
-    date TEXT NOT NULL,
-    nextDate TEXT,
-    place TEXT,
-    description TEXT,
-    FOREIGN KEY (petId)
-      REFERENCES pets(id)
-      ON DELETE CASCADE
-  )
-`)
-
-// =====================================================
-// TABLA PLACES
-// position se guarda como texto JSON.
-// =====================================================
-db.exec(`
-  CREATE TABLE IF NOT EXISTS places (
-    id INTEGER PRIMARY KEY,
-    category TEXT NOT NULL,
-    type TEXT NOT NULL,
-    name TEXT NOT NULL,
-    address TEXT NOT NULL,
-    schedule TEXT,
-    description TEXT,
-    photo TEXT,
-    position TEXT NOT NULL
-  )
-`)
-
- // =====================================================
- // PARTE 7 - COORDENADAS GPS DE LUGARES
- // Migración segura para bases de datos existentes.
- // =====================================================
-
-const placeColumns = db
-  .prepare('PRAGMA table_info(places)')
-  .all()
-  .map((column) => column.name)
-
-// Agregar latitud si todavía no existe.
-if (!placeColumns.includes('latitude')) {
-  db.exec('ALTER TABLE places ADD COLUMN latitude REAL')
-}
-
-// Agregar longitud si todavía no existe.
-if (!placeColumns.includes('longitude')) {
-  db.exec('ALTER TABLE places ADD COLUMN longitude REAL')
-}
-
-// 0 = lugar no verificado.
-// 1 = ubicación comprobada.
-if (!placeColumns.includes('verified')) {
   db.exec(`
-    ALTER TABLE places
-    ADD COLUMN verified INTEGER NOT NULL DEFAULT 0
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      passwordHash TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      zone TEXT,
+      emergencyContact TEXT,
+      sharePhone INTEGER NOT NULL DEFAULT 0
+        CHECK(sharePhone IN (0,1)),
+      shareName INTEGER NOT NULL DEFAULT 0
+        CHECK(shareName IN (0,1)),
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      tokenHash TEXT PRIMARY KEY,
+      userId INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+      expiresAt TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ecm_migrations (
+      name TEXT PRIMARY KEY
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_sessions_user
+      ON sessions(userId);
+
+    CREATE INDEX IF NOT EXISTS idx_sessions_expiry
+      ON sessions(expiresAt);
   `)
-}
 
+  // =====================================================
+  // TABLA PETS
+  // =====================================================
 
-// =====================================================
-// TABLA ALERTS
-// petId es opcional. Si una mascota se elimina, la
-// alerta permanece, pero petId pasa a NULL.
-// =====================================================
-db.exec(`
-  CREATE TABLE IF NOT EXISTS alerts (
-    id INTEGER PRIMARY KEY,
-    type TEXT NOT NULL,
-    petId INTEGER,
-    petName TEXT,
-    photo TEXT,
-    zone TEXT NOT NULL,
-    location TEXT,
-    date TEXT,
-    description TEXT NOT NULL,
-    contact TEXT,
-    status TEXT NOT NULL,
-    FOREIGN KEY (petId)
-      REFERENCES pets(id)
-      ON DELETE SET NULL
-  )
-`)
-
-// =====================================================
-// SEED PETS
-// =====================================================
-const { total: totalPets } = db
-  .prepare('SELECT COUNT(*) AS total FROM pets')
-  .get()
-
-if (totalPets === 0) {
-  const insertPet = db.prepare(`
-    INSERT INTO pets (
-      id,
-      name,
-      photo,
-      species,
-      breed,
-      age,
-      weight,
-      sex,
-      color,
-      birthDate,
-      status
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pets (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      photo TEXT,
+      species TEXT NOT NULL,
+      breed TEXT,
+      age TEXT,
+      weight TEXT,
+      sex TEXT,
+      color TEXT,
+      birthDate TEXT,
+      status TEXT NOT NULL
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `)
 
-  for (const pet of pets) {
-    insertPet.run(
-      pet.id,
-      pet.name,
-      pet.photo,
-      pet.species,
-      pet.breed,
-      pet.age,
-      pet.weight,
-      pet.sex,
-      pet.color,
-      pet.birthDate,
-      pet.status
+  // =====================================================
+  // TABLA MEDICAL_RECORDS
+  // =====================================================
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS medical_records (
+      id INTEGER PRIMARY KEY,
+      petId INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      date TEXT NOT NULL,
+      nextDate TEXT,
+      place TEXT,
+      description TEXT,
+      FOREIGN KEY (petId)
+        REFERENCES pets(id)
+        ON DELETE CASCADE
+    )
+  `)
+
+  // =====================================================
+  // TABLA PLACES
+  // =====================================================
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS places (
+      id INTEGER PRIMARY KEY,
+      category TEXT NOT NULL,
+      type TEXT NOT NULL,
+      name TEXT NOT NULL,
+      address TEXT NOT NULL,
+      schedule TEXT,
+      description TEXT,
+      photo TEXT,
+      position TEXT NOT NULL
+    )
+  `)
+
+  // Migración de coordenadas de EC4.
+
+  const placeColumns = db
+    .prepare('PRAGMA table_info(places)')
+    .all()
+    .map(column => column.name)
+
+  if (!placeColumns.includes('latitude')) {
+    db.exec('ALTER TABLE places ADD COLUMN latitude REAL')
+  }
+
+  if (!placeColumns.includes('longitude')) {
+    db.exec('ALTER TABLE places ADD COLUMN longitude REAL')
+  }
+
+  if (!placeColumns.includes('verified')) {
+    db.exec(`
+      ALTER TABLE places
+      ADD COLUMN verified INTEGER NOT NULL DEFAULT 0
+    `)
+  }
+
+  // =====================================================
+  // TABLA ALERTS
+  // =====================================================
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS alerts (
+      id INTEGER PRIMARY KEY,
+      type TEXT NOT NULL,
+      petId INTEGER,
+      petName TEXT,
+      photo TEXT,
+      zone TEXT NOT NULL,
+      location TEXT,
+      date TEXT,
+      description TEXT NOT NULL,
+      contact TEXT,
+      status TEXT NOT NULL,
+      FOREIGN KEY (petId)
+        REFERENCES pets(id)
+        ON DELETE SET NULL
+    )
+  `)
+
+  // =====================================================
+  // ECM - MIGRACIÓN DE COLUMNAS
+  // =====================================================
+
+  function addColumn(table, name, definition) {
+    const exists = db
+      .prepare(`PRAGMA table_info(${table})`)
+      .all()
+      .some(column => column.name === name)
+
+    if (!exists) {
+      db.exec(`
+        ALTER TABLE ${table}
+        ADD COLUMN ${name} ${definition}
+      `)
+    }
+  }
+
+  addColumn(
+    'pets',
+    'ownerId',
+    'INTEGER REFERENCES users(id)'
+  )
+
+  addColumn(
+    'pets',
+    'publicId',
+    'TEXT'
+  )
+
+  addColumn(
+    'alerts',
+    'authorId',
+    'INTEGER REFERENCES users(id)'
+  )
+
+  // Índices para las consultas de ECM.
+
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_pets_public
+      ON pets(publicId);
+
+    CREATE INDEX IF NOT EXISTS idx_pets_owner
+      ON pets(ownerId);
+
+    CREATE INDEX IF NOT EXISTS idx_alerts_author
+      ON alerts(authorId);
+
+    CREATE INDEX IF NOT EXISTS idx_history_pet
+      ON medical_records(petId);
+  `)
+
+  // Asignar UUID únicamente a mascotas que todavía
+  // no tienen identificador público.
+
+  const setPublic = db.prepare(`
+    UPDATE pets
+    SET publicId = ?
+    WHERE id = ?
+  `)
+
+  const petsWithoutPublicId = db
+    .prepare(`
+      SELECT id
+      FROM pets
+      WHERE publicId IS NULL
+    `)
+    .all()
+
+  for (const pet of petsWithoutPublicId) {
+    setPublic.run(randomUUID(), pet.id)
+  }
+
+  // Las mascotas y alertas antiguas sin propietario
+  // conservan ownerId y authorId en NULL.
+  // Su acceso se controlará en la Parte 4.
+
+  // =====================================================
+  // ECM - CONTROL DE INICIALIZACIÓN
+  // =====================================================
+
+  const hasMarker = name => db
+    .prepare(`
+      SELECT 1
+      FROM ecm_migrations
+      WHERE name = ?
+    `)
+    .get(name)
+
+  const mark = name => db
+    .prepare(`
+      INSERT INTO ecm_migrations (name)
+      VALUES (?)
+    `)
+    .run(name)
+
+  // =====================================================
+  // SEED PLACES
+  // =====================================================
+
+  if (!hasMarker('places-ecm-v1')) {
+    const { n } = db
+      .prepare('SELECT COUNT(*) AS n FROM places')
+      .get()
+
+    if (n === 0) {
+      const insertPlace = db.prepare(`
+        INSERT INTO places (
+          id,
+          category,
+          type,
+          name,
+          address,
+          schedule,
+          description,
+          photo,
+          position,
+          latitude,
+          longitude,
+          verified
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+
+      for (const place of places) {
+        insertPlace.run(
+          place.id,
+          place.category,
+          place.type,
+          place.name,
+          place.address,
+          place.schedule ?? null,
+          place.description ?? null,
+          place.photo ?? null,
+          JSON.stringify(place.position ?? {}),
+          Number.isFinite(place.latitude)
+            ? place.latitude
+            : null,
+          Number.isFinite(place.longitude)
+            ? place.longitude
+            : null,
+          place.verified === 1 ? 1 : 0
+        )
+      }
+    }
+
+    mark('places-ecm-v1')
+  }
+
+  // =====================================================
+  // ECM - DATOS FICTICIOS OPCIONALES
+  // =====================================================
+
+  if (!hasMarker('demo-ecm-v1')) {
+    if (process.env.DEMO_SEED === '1') {
+
+      // Solo permitir semillas en una base nueva.
+      // Nunca asignar registros antiguos a un tutor
+      // sin conocer su propietario real.
+
+      for (const table of [
+        'users',
+        'pets',
+        'medical_records',
+        'alerts'
+      ]) {
+        const { n } = db
+          .prepare(`SELECT COUNT(*) AS n FROM ${table}`)
+          .get()
+
+        if (n !== 0) {
+          throw new Error(
+            'DEMO_SEED necesita una base nueva sin usuarios, mascotas, historial ni alertas'
+          )
+        }
+      }
+
+      const email = (process.env.DEMO_EMAIL || '')
+        .trim()
+        .toLowerCase()
+
+      const password = process.env.DEMO_PASSWORD
+
+      if (
+        !/^[^\s@]+@example\.test$/.test(email) ||
+        !validPassword(password)
+      ) {
+        throw new Error(
+          'Define DEMO_EMAIL ficticio @example.test y DEMO_PASSWORD de 8–128 caracteres'
+        )
+      }
+
+      const now = new Date().toISOString()
+
+      // Crear tutor ficticio de demostración.
+
+      const ownerId = Number(
+        db.prepare(`
+          INSERT INTO users (
+            name,
+            email,
+            passwordHash,
+            phone,
+            zone,
+            emergencyContact,
+            createdAt,
+            updatedAt
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          'Tutor de prueba',
+          email,
+          hashPassword(password),
+          '+59100000000',
+          '',
+          '',
+          now,
+          now
+        ).lastInsertRowid
+      )
+
+      // =================================================
+      // SEED PETS
+      // =================================================
+
+      const insertPet = db.prepare(`
+        INSERT INTO pets (
+          id,
+          name,
+          photo,
+          species,
+          breed,
+          age,
+          weight,
+          sex,
+          color,
+          birthDate,
+          status,
+          ownerId,
+          publicId
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+
+      for (const pet of pets) {
+        insertPet.run(
+          pet.id,
+          pet.name,
+          pet.photo,
+          pet.species,
+          pet.breed,
+          pet.age,
+          pet.weight,
+          pet.sex,
+          pet.color,
+          pet.birthDate,
+          pet.status,
+          ownerId,
+          randomUUID()
+        )
+      }
+
+      // =================================================
+      // SEED MEDICAL_RECORDS
+      // =================================================
+
+      const insertHistory = db.prepare(`
+        INSERT INTO medical_records (
+          id,
+          petId,
+          type,
+          title,
+          date,
+          nextDate,
+          place,
+          description
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+
+      for (const record of medicalRecords) {
+        insertHistory.run(
+          record.id,
+          record.petId,
+          record.type,
+          record.title,
+          record.date,
+          record.nextDate,
+          record.place,
+          record.description
+        )
+      }
+
+      // =================================================
+      // SEED ALERTS
+      // =================================================
+
+      const insertAlert = db.prepare(`
+        INSERT INTO alerts (
+          id,
+          type,
+          petId,
+          petName,
+          photo,
+          zone,
+          location,
+          date,
+          description,
+          contact,
+          status,
+          authorId
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+
+      for (const alert of alerts) {
+        insertAlert.run(
+          alert.id,
+          alert.type,
+          alert.petId ?? null,
+          alert.petName ?? null,
+          alert.photo ?? null,
+          alert.zone,
+          alert.location ?? null,
+          alert.date ?? null,
+          alert.description,
+          '',
+          alert.status,
+          ownerId
+        )
+      }
+    }
+
+    // No volver a insertar datos después de que
+    // el usuario elimine sus registros.
+
+    mark('demo-ecm-v1')
+  }
+
+  // =====================================================
+  // VERIFICACIÓN DE INTEGRIDAD
+  // =====================================================
+
+  const violations = db
+    .prepare('PRAGMA foreign_key_check')
+    .all()
+
+  if (violations.length > 0) {
+    throw new Error(
+      'Referencias inválidas en SQLite'
     )
   }
 
-  console.log(
-    `Seed pets: ${pets.length} mascotas cargadas`
-  )
-} else {
-  console.log(
-    `Seed pets omitido: la tabla ya tiene ${totalPets} mascotas`
-  )
-}
+  db.exec('COMMIT')
 
-// =====================================================
-// SEED MEDICAL_RECORDS
-// =====================================================
-const { total: totalMedicalRecords } = db
-  .prepare(
-    'SELECT COUNT(*) AS total FROM medical_records'
-  )
-  .get()
-
-if (totalMedicalRecords === 0) {
-  const insertMedicalRecord = db.prepare(`
-    INSERT INTO medical_records (
-      id,
-      petId,
-      type,
-      title,
-      date,
-      nextDate,
-      place,
-      description
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `)
-
-  for (const record of medicalRecords) {
-    insertMedicalRecord.run(
-      record.id,
-      record.petId,
-      record.type,
-      record.title,
-      record.date,
-      record.nextDate,
-      record.place,
-      record.description
-    )
-  }
-
-  console.log(
-    `Seed medical_records: ${medicalRecords.length} registros cargados`
-  )
-} else {
-  console.log(
-    `Seed medical_records omitido: la tabla ya tiene ${totalMedicalRecords} registros`
-  )
-}
-
-// =====================================================
-// SEED PLACES
-// =====================================================
-const { total: totalPlaces } = db
-  .prepare('SELECT COUNT(*) AS total FROM places')
-  .get()
-
-if (totalPlaces === 0) {
-
-const insertPlace = db.prepare(`
-  INSERT INTO places (
-    id,
-    category,
-    type,
-    name,
-    address,
-    schedule,
-    description,
-    photo,
-    position,
-    latitude,
-    longitude,
-    verified
-  )
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`)
-
-
-
-for (const place of places) {
-  insertPlace.run(
-    place.id,
-    place.category,
-    place.type,
-    place.name,
-    place.address,
-    place.schedule,
-    place.description,
-    place.photo,
-
-    // Posición visual para compatibilidad web.
-    JSON.stringify(place.position ?? {}),
-
-    // Coordenadas reales para el mapa móvil.
-    Number.isFinite(place.latitude)
-      ? place.latitude
-      : null,
-
-    Number.isFinite(place.longitude)
-      ? place.longitude
-      : null,
-
-    // 1 = ubicación comprobada; 0 = demostración.
-    place.verified === 1 ? 1 : 0
-  )
-}
-
-
-  console.log(
-    `Seed places: ${places.length} lugares cargados`
-  )
-} else {
-  console.log(
-    `Seed places omitido: la tabla ya tiene ${totalPlaces} lugares`
-  )
-}
-
-// =====================================================
-// SEED ALERTS
-// Se ejecuta después de pets porque una alerta puede
-// tener un petId asociado.
-// =====================================================
-const { total: totalAlerts } = db
-  .prepare('SELECT COUNT(*) AS total FROM alerts')
-  .get()
-
-if (totalAlerts === 0) {
-  const insertAlert = db.prepare(`
-    INSERT INTO alerts (
-      id,
-      type,
-      petId,
-      petName,
-      photo,
-      zone,
-      location,
-      date,
-      description,
-      contact,
-      status
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `)
-
-  for (const alert of alerts) {
-    insertAlert.run(
-      alert.id,
-      alert.type,
-      alert.petId,
-      alert.petName,
-      alert.photo,
-      alert.zone,
-      alert.location,
-      alert.date,
-      alert.description,
-      alert.contact,
-      alert.status
-    )
-  }
-
-  console.log(
-    `Seed alerts: ${alerts.length} alertas cargadas`
-  )
-} else {
-  console.log(
-    `Seed alerts omitido: la tabla ya tiene ${totalAlerts} alertas`
-  )
-}
-
-// =====================================================
-// VERIFICACIÓN DE INTEGRIDAD RELACIONAL
-// =====================================================
-const foreignKeyState = db
-  .prepare('PRAGMA foreign_keys')
-  .get()
-
-if (foreignKeyState.foreign_keys !== 1) {
-  throw new Error(
-    'SQLite inició sin foreign_keys habilitado'
-  )
-}
-
-const foreignKeyViolations = db
-  .prepare('PRAGMA foreign_key_check')
-  .all()
-
-if (foreignKeyViolations.length > 0) {
-  console.error(
-    'Violaciones de claves foráneas:',
-    foreignKeyViolations
-  )
-
-  throw new Error(
-    'La base de datos contiene referencias inválidas'
-  )
+} catch (error) {
+  db.exec('ROLLBACK')
+  db.close()
+  throw error
 }
 
 export default db
