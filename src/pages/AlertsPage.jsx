@@ -11,6 +11,8 @@ import DecorativeConfetti from '../components/decorative/DecorativeConfetti.jsx'
 
 import { apiFetch } from '../utils/apiFetch.js';
 import './AlertsPage.css';
+import {resourceRequest,contactPhone,whatsappUrl} from '../utils/resourceUi.js';
+import '../components/ResourceUx.css';
 
 const FILTERS = [
   'Todos',
@@ -64,6 +66,10 @@ const EMPTY_FORM = {
 };
 
 function AlertsPage() {
+  const [mine,setMine]=useState(false);
+  const [editing,setEditing]=useState(null);
+  const [busyId,setBusyId]=useState(null);
+  const [feedback,setFeedback]=useState('');
   const [alerts, setAlerts] =
     useState([]);
 
@@ -177,13 +183,13 @@ function AlertsPage() {
 
       return (
         matchesType &&
-        matchesZone
+        matchesZone && (!mine || alert.canEdit)
       );
     });
   }, [
     alerts,
     activeFilter,
-    selectedZone,
+    selectedZone, mine,
   ]);
 
   const handleInputChange =
@@ -198,6 +204,7 @@ function AlertsPage() {
   const handleReportTypeChange = (
     nextType
   ) => {
+    if(editing!==null||saving)return;
     setReportType(nextType);
 
     /*
@@ -211,6 +218,7 @@ function AlertsPage() {
   };
 
   const handleCloseModal = () => {
+    setEditing(null);
     setIsModalOpen(false);
     setReportType('Perdidos');
     setFormData(EMPTY_FORM);
@@ -221,6 +229,8 @@ function AlertsPage() {
     event
   ) => {
     event.preventDefault();
+    if(saving)return;
+    setFeedback('');
 
     if (
       !formData.zone ||
@@ -269,10 +279,6 @@ function AlertsPage() {
                 'En adopción'
               )
             : 'Emergencia',
-      photo:
-        type === 'lost'
-          ? selectedPet?.photo || null
-          : null,
       zone: formData.zone,
       location:
         selectedZoneData
@@ -289,13 +295,13 @@ function AlertsPage() {
 
     try {
       const response = await apiFetch(
-        '/api/alertas',
+        editing?`/api/alertas/${editing}`:'/api/alertas',
         {
-          method: 'POST',
+          method: editing?'PUT':'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(editing?{zone:payload.zone,location:payload.location,description:payload.description,contact:payload.contact,...(!formData.petId?{petName:payload.petName}:{})}:payload),
         }
       );
 
@@ -309,10 +315,8 @@ function AlertsPage() {
         return;
       }
 
-      setAlerts((currentAlerts) => [
-        data,
-        ...currentAlerts,
-      ]);
+      setAlerts(items=>editing?items.map(x=>x.id===data.id?data:x):[data,...items]);
+      setFeedback(editing?'Alerta actualizada.':'Alerta publicada.');
 
       handleCloseModal();
     } catch {
@@ -324,48 +328,12 @@ function AlertsPage() {
     }
   };
 
-  const handleResolveAlert = async (
-    alertId
-  ) => {
-    setActionError('');
-
-    try {
-      const response = await apiFetch(
-        `/api/alertas/${alertId}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            status: 'resolved',
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setActionError(
-          data.error ||
-            'No se pudo actualizar la alerta.'
-        );
-        return;
-      }
-
-      setAlerts((currentAlerts) =>
-        currentAlerts.map((alert) =>
-          alert.id === data.id
-            ? data
-            : alert
-        )
-      );
-    } catch {
-      setActionError(
-        'No se pudo conectar con la API. ¿Está encendida?'
-      );
-    }
-  };
+  function editAlert(alert){if(!alert.canEdit||busyId!==null||saving)return;setEditing(alert.id);setReportType(Object.keys(FILTER_TO_TYPE).find(k=>FILTER_TO_TYPE[k]===alert.type)||'Perdidos');setFormData({petId:String(alert.petId??''),petName:alert.petName||'',zone:alert.zone,description:alert.description||'',contact:alert.contact||''});setIsModalOpen(true);setActionError('');}
+  async function shareAlert(alert){
+    const message=`PetPass La Paz · ${alert.petName||'Alerta'} · ${alert.location||alert.zone}\n${alert.description}${alert.contact?`\nContacto público: ${alert.contact}`:''}`;
+    try {if(navigator.share){await navigator.share({text:message});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message);setFeedback('Texto de alerta copiado.');}else{window.prompt('Copia el texto de la alerta:',message);}}catch(err){if(err.name!=='AbortError')setActionError('No se pudo compartir la alerta.');}
+  }
+  async function changeAlert(alert,remove=false){if(!alert.canEdit||busyId!==null||saving)return;if(remove&&!window.confirm('¿Eliminar esta alerta?'))return;setBusyId(alert.id);setActionError('');setFeedback('');try{const result=await resourceRequest(`/api/alertas/${alert.id}`,remove?'DELETE':'PUT',remove?undefined:{status:alert.status==='active'?'resolved':'active'});setAlerts(items=>remove?items.filter(x=>x.id!==alert.id):items.map(x=>x.id===alert.id?result:x));setFeedback(remove?'Alerta eliminada.':'Estado actualizado.');}catch(err){setActionError(err.message);}finally{setBusyId(null);}}
 
   return (
     <div className="alerts-page">
@@ -396,9 +364,8 @@ function AlertsPage() {
         <button
           type="button"
           className="alerts-page__add-btn"
-          onClick={() =>
-            setIsModalOpen(true)
-          }
+          disabled={saving||busyId!==null}
+          onClick={() => {setEditing(null);setFormData(EMPTY_FORM);setReportType('Perdidos');setActionError('');setIsModalOpen(true);}}
           aria-label="Crear nuevo reporte"
         >
           +
@@ -457,6 +424,8 @@ function AlertsPage() {
 
       </nav>
 
+      <div className="resource-actions"><label><input type="checkbox" checked={mine} onChange={e=>setMine(e.target.checked)}/> Mis alertas</label></div>
+      {feedback&&<p role="status">{feedback}</p>}
       {/* LISTA */}
 
       <main className="alerts-page__grid">
@@ -542,20 +511,9 @@ function AlertsPage() {
                   : 'Activa'}
               </span>
 
-              {alert.status ===
-                'active' && (
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    handleResolveAlert(
-                      alert.id
-                    )
-                  }
-                >
-                  Marcar resuelta
-                </Button>
-              )}
-
+              {alert.canEdit&&<div className="resource-actions"><button disabled={busyId!==null||saving} onClick={()=>changeAlert(alert)}>{alert.status==='active'?'Marcar resuelta':'Reactivar'}</button><button disabled={busyId!==null||saving} onClick={()=>editAlert(alert)}>Editar</button><button disabled={busyId!==null||saving} onClick={()=>changeAlert(alert,true)}>Eliminar</button></div>}
+              <div className="resource-actions"><button type="button" onClick={()=>shareAlert(alert)}>Compartir alerta</button></div>
+              {contactPhone(alert.contact)&&<div className="resource-actions"><a href={`tel:${contactPhone(alert.contact)}`}>Llamar</a><a href={whatsappUrl(alert.contact,'Hola, vi tu alerta en PetPass.')} target="_blank" rel="noreferrer">WhatsApp</a></div>}
             </footer>
 
           </article>
@@ -583,7 +541,7 @@ function AlertsPage() {
                   id="alerts-modal-title"
                   className="alerts-modal__title"
                 >
-                  Nuevo reporte
+                  {editing?'Editar reporte':'Nuevo reporte'}
                 </h2>
 
                 <p className="alerts-modal__subtitle">
@@ -640,6 +598,7 @@ function AlertsPage() {
                               : ''
                           }
                         `}
+                        disabled={editing!==null||saving}
                         onClick={() =>
                           handleReportTypeChange(
                             filter
@@ -654,7 +613,8 @@ function AlertsPage() {
 
               </div>
 
-              {reportType ===
+              {editing!==null&&<p>Tipo: {reportType} · Mascota: {formData.petName||'Sin asociar'}. La asociación no se modifica.</p>}
+              {editing===null&&reportType ===
                 'Perdidos' &&
                 pets.length > 0 && (
 
@@ -678,7 +638,7 @@ function AlertsPage() {
 
                 )}
 
-              {reportType !==
+              {(!editing||!formData.petId)&&reportType !==
                 'Emergencias' && (
 
                   <FormField
@@ -731,12 +691,12 @@ function AlertsPage() {
               />
 
               <FormField
-                label="Datos de contacto"
+                label="Contacto público (opcional)"
                 name="contact"
                 value={
                   formData.contact
                 }
-                placeholder="Teléfono u otro medio de contacto"
+                placeholder="+591… (se mostrará públicamente)"
                 onChange={
                   handleInputChange(
                     'contact'
@@ -759,7 +719,7 @@ function AlertsPage() {
                 >
                   {saving
                     ? 'Publicando…'
-                    : 'Publicar alerta'}
+                    : editing?'Guardar alerta':'Publicar alerta'}
                 </Button>
 
                 <Button

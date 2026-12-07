@@ -9,6 +9,8 @@ import ConfirmationModal from '../components/ConfirmationModal/ConfirmationModal
 
 import { apiFetch } from '../utils/apiFetch.js';
 import './PetsPage.css';
+import ResourcePhoto from '../components/ResourcePhoto.jsx';
+import {speciesOptions} from '../utils/resourceUi.js';
 
 const EMPTY_EDIT_FORM = {
   name: '',
@@ -28,6 +30,7 @@ function PetsPage() {
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photoBusy,setPhotoBusy]=useState(false);
 
   // Estados de interacción
   const [selectedPetId, setSelectedPetId] =
@@ -81,6 +84,7 @@ function PetsPage() {
     null;
 
   const handleSelectPet = (petId) => {
+    if(saving||photoBusy)return;
     setSelectedPetId(petId);
     setIsEditingPet(false);
     setEditFormData(EMPTY_EDIT_FORM);
@@ -97,6 +101,7 @@ function PetsPage() {
       species: selectedPet.species,
       breed: selectedPet.breed,
       age: selectedPet.age,
+      photo: selectedPet.photo,
     });
 
     setActionError('');
@@ -114,6 +119,7 @@ function PetsPage() {
     };
 
   const handleCancelEdit = () => {
+    if(saving||photoBusy)return;
     setIsEditingPet(false);
     setEditFormData(EMPTY_EDIT_FORM);
     setActionError('');
@@ -121,6 +127,7 @@ function PetsPage() {
 
   // PUT /api/mascotas/:id
   const handleSaveEdit = async () => {
+    if(saving||photoBusy)return;
     if (!selectedPet) {
       return;
     }
@@ -136,7 +143,7 @@ function PetsPage() {
     }
 
     const payload = {
-      ...selectedPet,
+      ...(editFormData.photo!==selectedPet.photo?{photo:editFormData.photo}:{}),
 
       name: editFormData.name.trim(),
       species: editFormData.species.trim(),
@@ -370,6 +377,7 @@ function PetsPage() {
                 <div className="pets-page__edit-panel">
                   <h3>Editar mascota</h3>
 
+                  <ResourcePhoto value={editFormData.photo} onChange={photo=>setEditFormData(current=>({...current,photo}))} disabled={saving} onBusy={setPhotoBusy}/>
                   <FormField
                     label="Nombre"
                     type="text"
@@ -381,7 +389,7 @@ function PetsPage() {
 
                   <FormField
                     label="Especie"
-                    type="text"
+                    type="select" options={speciesOptions}
                     value={
                       editFormData.species
                     }
@@ -411,7 +419,7 @@ function PetsPage() {
                   <div className="pets-page__edit-actions">
                     <Button
                       variant="primary"
-                      disabled={saving}
+                      disabled={saving||photoBusy}
                       onClick={handleSaveEdit}
                     >
                       {saving

@@ -216,3 +216,157 @@
     width: 100%;
   }
 }
+/* Acciones del carnet digital */
+
+.digital-card-page__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.digital-card-page__action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.digital-card-page__actions .button {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 54px;
+  padding: 12px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.digital-card-page__actions .button svg {
+  flex-shrink: 0;
+}
+
+.digital-card-page__download-error {
+  margin: 4px 0;
+  color: var(--color-danger);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .digital-card-page__action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .digital-card-page__actions {
+    display: none !important;
+  }
+}
+/* Mejoras visuales del carnet PetPass */
+
+.digital-card-page__logo {
+  width: 125px;
+  height: auto;
+  max-height: 65px;
+  object-fit: contain;
+}
+
+.digital-card-page__brand-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  text-align: right;
+}
+
+.digital-card-page__photo {
+  overflow: hidden;
+}
+
+.digital-card-page__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.digital-card-page__pet > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.digital-card-page__pet h2 {
+  overflow-wrap: anywhere;
+}
+
+.digital-card-page__info strong {
+  overflow-wrap: anywhere;
+}
+
+.digital-card-page__qr-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(36, 57, 86, 0.12);
+}
+
+.digital-card-page__qr-frame svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 440px) {
+  .digital-card-page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .digital-card-page__card {
+    padding: 20px 16px;
+    border-radius: 28px;
+  }
+
+  .digital-card-page__brand {
+    gap: 12px;
+  }
+
+  .digital-card-page__logo {
+    width: 105px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .digital-card-page__card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 125mm;
+    margin: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
