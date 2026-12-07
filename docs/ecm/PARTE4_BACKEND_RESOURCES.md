@@ -7,8 +7,8 @@
 - **Rama:** `feat/ecm-backend-resources`
 - **Rama de integración:** `integration/ecm`
 - **SHA base I-01:** `6251123c263d90c5bae6dc42858fa22d82902f6a`
-- **SHA backend probado:** [PEGAR SHA DEL COMMIT]
-- **Estado:** Pendiente de revisión e integración por el equipo.
+- **SHA backend probado (revalidación local de Heidy):** `3c82e993d3beccd6e0afe2cd1cf708c6b0988ff7`
+- **Estado:** Integrado mediante PR #92; QA HTTP y migraciones revalidadas. La evidencia local del reinicio del servidor requiere confirmación expresa (véase sección 8).
 
 ## 2. Entorno
 
@@ -45,8 +45,8 @@ Se actualizaron 15 archivos del backend para incorporar:
 | GET `/api/alertas` sin token | HTTP 200 |
 | UUID inexistente | HTTP 404 |
 | Consentimientos independientes | PASA — 3 comprobaciones manuales |
-| Especie inválida | [CONFIRMAR HTTP 400 DE LA ÚLTIMA EJECUCIÓN] |
-| Persistencia tras reinicio | [CONFIRMAR REINICIO CON MISMA BD] |
+| Especie inválida | PASA — HTTP 400 al enviar `Conejo` (revalidación de Heidy) |
+| Persistencia tras reinicio | PASA según matriz de Soledad; Heidy verificó recuperación de sesión, mascota y UUID. Reinicio con el mismo DB_PATH pendiente de confirmación expresa. |
 
 ## 5. Matriz de aceptación
 
@@ -80,11 +80,50 @@ Se actualizaron 15 archivos del backend para incorporar:
 - No se modificó Render, EAS ni la APK.
 - Los módulos de frontend y móvil requieren pruebas integradas posteriores.
 - No se utilizaron datos reales de tutores.
-- Las pruebas manuales pendientes deben confirmarse antes de la aprobación definitiva.
+- La salida de la revalidación local confirma la recuperación de datos; falta confirmar expresamente que entre ambas consultas se reinició el proceso con el mismo `DB_PATH`. La persistencia local no garantiza la persistencia del almacenamiento efímero de Render.
 
 ## 7. Entrega
 
-- **Commit de implementación:** [PEGAR SHA]
-- **Pull Request:** [COMPLETAR AL CREARLO]
+- **Commit de implementación:** `a0fcaa3`
+- **Commit de documentación original:** `6c7d1048955e55f123b350e8f9615d9da5b450e2`
+- **Commit de integración:** `3c82e993d3beccd6e0afe2cd1cf708c6b0988ff7`
+- **Pull Request:** [#92](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/pull/92) — fusionado a `integration/ecm`
 - **Revisión solicitada a:** Heidy
 - **Siguiente etapa:** Parte 5 — Daniel, después de aprobar e integrar Parte 4.
+
+## 8. Revalidación independiente y cierre de integración
+
+**Responsable de la revalidación:** Heidy. Se conserva la implementación y la matriz original de Soledad; esta sección registra las comprobaciones adicionales, sin atribuirlas a la autora original.
+
+### Trazabilidad
+
+- Base I-01: `6251123`.
+- PR #92: 16 archivos afectados (9 modificados, 7 nuevos, 0 eliminados).
+- HEAD local probado: `3c82e99`; `git status --short` sin salida.
+- `main` remoto: `d058098`; `git diff --stat 09b05ac origin/main` sin diferencias.
+
+### Pruebas locales ejecutadas
+
+| Verificación | Resultado observado |
+|---|---|
+| Health, mascotas sin token y alertas públicas | PASA — 200, 401 y 200 respectivamente |
+| `node scripts/qa-auth.mjs` | PASA — 28/28 respuestas HTTP y aserciones |
+| `node scripts/qa-resources.mjs` | PASA — 61/61 respuestas HTTP y aserciones |
+| `node scripts/qa-migration.mjs` | PASA — 2/2: migración incremental y semilla ficticia sin reinserción |
+| Registro de tutor ficticio adicional | PASA |
+| Especie `Conejo` | PASA — HTTP 400, `Especie no válido` |
+| Creación de mascota válida | PASA — ID y UUID generados por la API |
+| Perfil público sin consentimientos | PASA — nombre y teléfono del tutor nulos |
+| Nueva consulta con la misma sesión | PASA — usuario recuperado |
+| Nueva consulta de mascota | PASA — mismo ID, UUID y nombre (`True` en las tres comparaciones) |
+| Nueva consulta de perfil público | PASA — mismo UUID y datos públicos, sin contacto del tutor |
+| Reinicio del proceso con la misma SQLite | Pendiente de confirmación expresa en esta revalidación; la matriz original de Soledad lo reporta como PASA |
+
+Las dos suites suman 89 verificaciones HTTP reportadas por los scripts, más tres consultas iniciales y dos comprobaciones de migración. Las comprobaciones complementarias se registran por separado; no se contabilizan como nuevas suites. No se incluyen contraseñas ni tokens en este documento.
+
+### Observaciones y siguiente etapa
+
+- El mensaje `Especie no válido` puede pulirse gramaticalmente en una intervención posterior; el rechazo HTTP es correcto.
+- No se requieren cambios funcionales en la Parte 4 por los resultados observados.
+- Parte 5 (Daniel): crear `feat/ecm-web-enhancements` desde `integration/ecm` actualizado tras el cierre documental. Conservar el contrato de API, repetir las pruebas indicadas en su guía y dirigir el PR a `integration/ecm`.
+- Mantener `main`, Render y la APK EC4 sin cambios hasta la publicación coordinada de la Parte 7.
