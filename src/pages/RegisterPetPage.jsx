@@ -6,6 +6,8 @@ import Button from '../components/Button/Button.jsx';
 import DecorativeConfetti from '../components/decorative/DecorativeConfetti.jsx';
 import { apiFetch } from '../utils/apiFetch.js';
 import './RegisterPetPage.css';
+import ResourcePhoto from '../components/ResourcePhoto.jsx';
+import { speciesOptions } from '../utils/resourceUi.js';
 
 const EMPTY_FORM = {
   name: '',
@@ -23,6 +25,8 @@ function RegisterPetPage() {
 
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photo,setPhoto]=useState(null);
+  const [photoBusy,setPhotoBusy]=useState(false);
 
   const handleChange = (field) => (event) => {
     setFormData((current) => ({
@@ -34,6 +38,7 @@ function RegisterPetPage() {
   };
 
   const handleSavePet = async () => {
+    if(saving||photoBusy)return;
     if (
       !formData.name.trim() ||
       !formData.species.trim()
@@ -62,8 +67,7 @@ function RegisterPetPage() {
             species: formData.species.trim(),
             breed: formData.breed.trim(),
             age: formData.age.trim(),
-            photo: null,
-            status: 'normal',
+            photo,
           }),
         }
       );
@@ -112,13 +116,7 @@ function RegisterPetPage() {
           </p>
         </header>
 
-        <div className="register-pet-page__avatar">
-          <span aria-hidden="true">
-            🐾
-          </span>
-
-          <p>Fotografía</p>
-        </div>
+        <ResourcePhoto value={photo} onChange={setPhoto} disabled={saving} onBusy={setPhotoBusy}/>
 
         <div className="register-pet-page__form">
           <FormField
@@ -131,7 +129,7 @@ function RegisterPetPage() {
 
           <FormField
             label="Especie"
-            type="text"
+            type="select" options={speciesOptions}
             value={formData.species}
             placeholder="Ej. Perro"
             onChange={handleChange('species')}
@@ -164,7 +162,7 @@ function RegisterPetPage() {
 
           <Button
             variant="primary"
-            disabled={saving}
+            disabled={saving||photoBusy}
             onClick={handleSavePet}
           >
             {saving

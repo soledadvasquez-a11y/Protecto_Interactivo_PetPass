@@ -1,3 +1,4 @@
+import { requireAuth } from '../middleware/requireAuth.js';
 import { Router } from 'express';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '../controllers/pets.controller.js';
 
 const router = Router();
+router.use(requireAuth);
 
 router.get('/', getPets);
 router.post('/', createPet);

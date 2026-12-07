@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import process from 'node:process'
 
+import publicPetsRouter from './routes/publicPets.routes.js'
 import authRouter from './routes/auth.routes.js'
 
 import petsRouter from './routes/pets.routes.js'
@@ -26,6 +27,7 @@ app.use(cors())
 
 // Permitir peticiones con JSON.
 app.use(express.json())
+app.use('/api', (req,res,next) => { res.set('Cache-Control','no-store'); next() })
 
 // =====================================================
 // ESTADO DE LA API
@@ -42,30 +44,7 @@ app.get('/api/health', (req, res) => {
 // =====================================================
 
 app.use('/api/auth', authRouter)
-
-// =====================================================
-// ECM - BLOQUEO TEMPORAL DE RECURSOS
-// =====================================================
-
-// Durante el primer bloque, las mascotas, historiales
-// y alertas todavía no tienen autorización por tutor.
-//
-// Retirar este bloqueo únicamente en la Parte 4,
-// después de implementar y verificar la propiedad
-// de los recursos.
-
-app.use(
-  [
-    '/api/mascotas',
-    '/api/historial',
-    '/api/alertas'
-  ],
-  (req, res) => {
-    res.status(503).json({
-      error: 'Módulo en integración ECM: disponible al completar la Parte 4'
-    })
-  }
-)
+app.use('/api/publico', publicPetsRouter)
 
 // =====================================================
 // RUTAS EXISTENTES DE PETPASS

@@ -1,0 +1,22 @@
+/* Solo para autenticación; no altera FormField de mascotas. */
+.ecm-auth-field { width:100%; min-width:0; display:flex; flex-direction:column; gap:5px; text-align:left; font-family:Poppins,sans-serif; }
+.ecm-auth-field label { color:#3b3936; font-size:13px; font-weight:600; }
+.ecm-auth-control { display:flex; min-height:46px; min-width:0; align-items:center; background:#fff; border:1px solid #d8d1c2; border-radius:24px; overflow:hidden; box-sizing:border-box; }
+.ecm-auth-control input, .login-page__form .ecm-auth-control input { flex:1; min-width:0; width:100%; padding:12px 14px; border:0; outline:0; background:transparent; color:#3b3936; font:500 14px Poppins,sans-serif; box-shadow:none; }
+.ecm-auth-control:focus-within, .ecm-auth-select:focus-visible { outline:2px solid #8b522d; outline-offset:2px; }
+.ecm-auth-control--readonly { background:#f0eee8; }
+.ecm-auth-control--invalid, .ecm-auth-select.ecm-auth-control--invalid { border:2px solid #a52f2f; }
+.ecm-auth-eye, .login-page__form button.ecm-auth-eye:not(.login-page__text-action):not(.login-page__register) { flex:0 0 44px; width:44px; min-height:44px; display:grid; place-items:center; padding:0; margin:0; background:transparent; border:0; color:#3b3936; box-shadow:none; cursor:pointer; }
+.ecm-auth-eye:focus-visible { outline:2px solid #8b522d; outline-offset:-4px; }
+.ecm-auth-lock { padding-right:12px; }
+.ecm-auth-select { width:100%; min-width:0; box-sizing:border-box; min-height:46px; padding:10px; border:1px solid #d8d1c2; border-radius:18px; background:#fff; color:#3b3936; font:500 13px Poppins,sans-serif; }
+.ecm-auth-phone { display:grid; grid-template-columns:minmax(96px, 40%) minmax(0,1fr); gap:8px; align-items:center; }
+.ecm-auth-field small { color:#5e5a57; font-size:12px; line-height:1.5; }
+.ecm-auth-field-error { font-size:12px; color:#8d2323; background:#fff0ef; padding:7px 10px; border-radius:9px; }
+.ecm-auth-notice { margin:0; text-align:left; font:500 13px/1.55 Poppins,sans-serif; padding:11px 12px; border:1px solid; border-radius:12px; overflow-wrap:anywhere; }
+.ecm-auth-notice--error { color:#812525; background:#fff0ef; border-color:#e5b2ad; }
+.ecm-auth-notice--success { color:#284c31; background:#eaf5e8; border-color:#b2cba9; }
+.ecm-auth-notice--info { color:#344960; background:#eef3fa; border-color:#b6c9e0; }
+.login-page__form .ecm-auth-field label, .login-page__form .ecm-auth-field small { color:#fff; }
+.ecm-auth-control input:disabled, .ecm-auth-select:disabled { opacity:.72; cursor:not-allowed; }
+@media(max-width:340px) { .ecm-auth-phone { grid-template-columns:1fr; } }

@@ -1,7 +1,10 @@
+import { optionalAuth } from '../middleware/optionalAuth.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 import { Router } from 'express';
 
 import {
   createAlert,
+  deleteAlert,
   getAlerts,
   getAlertById,
   updateAlert,
@@ -9,9 +12,10 @@ import {
 
 const router = Router();
 
-router.get('/', getAlerts);
-router.post('/', createAlert);
-router.get('/:id', getAlertById);
-router.put('/:id', updateAlert);
+router.get('/', optionalAuth, getAlerts);
+router.post('/', requireAuth, createAlert);
+router.get('/:id', optionalAuth, getAlertById);
+router.put('/:id', requireAuth, updateAlert);
+router.delete('/:id', requireAuth, deleteAlert);
 
 export default router;
