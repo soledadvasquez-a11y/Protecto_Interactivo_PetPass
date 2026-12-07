@@ -27,13 +27,17 @@ function PetSelector({
 }) {
   const isAdd = variant === 'add' || (typeof name === 'string' && name.toLowerCase() === 'agregar');
 
+  const isSelected = !isAdd && (selected || variant === 'selected');
+  const hasPhoto = !isAdd && Boolean(photo);
+
   return (
     <button
       type="button"
-      className={`pet-selector ${selected ? 'pet-selector--selected' : ''} ${isAdd ? 'pet-selector--add' : ''}`}
+      className={`pet-selector ${isSelected ? 'pet-selector--selected' : ''} ${isAdd ? 'pet-selector--add' : ''}`}
       onClick={onClick}
+      aria-pressed={isAdd ? undefined : isSelected}
     >
-      <div className="pet-selector__circle">
+      <div className={`pet-selector__circle${hasPhoto ? ' pet-selector__circle--photo' : ''}`}>
         {isAdd ? (
           <PlusIcon />
         ) : photo ? (
