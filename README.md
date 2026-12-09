@@ -985,3 +985,277 @@ Los cambios implementados, las configuraciones de Render, las evidencias de prue
 
 `docs/ec4/PARTE4_WEB_RENDER.md`
 
+# PetPass La Paz — ECM
+
+![Version](https://img.shields.io/badge/version-1.1.0-aaa648)
+![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Android-8da7cc)
+![Backend](https://img.shields.io/badge/backend-Express%20%7C%20SQLite-43853d)
+
+## 1. Descripción del proyecto
+
+PetPass La Paz es una plataforma interactiva orientada
+al cuidado responsable de mascotas y a la conexión
+entre tutores, comunidad y servicios relacionados
+con el bienestar animal.
+
+El proyecto centraliza la información de las mascotas,
+sus carnets digitales, historial médico, alertas
+comunitarias y lugares de interés.
+
+La versión ECM integra una aplicación web y una
+aplicación móvil Android mediante una API compartida.
+
+## 2. Problema y público objetivo
+
+Los tutores de mascotas necesitan acceder de manera
+organizada a la información de sus animales, consultar
+sus controles médicos y disponer de mecanismos de
+identificación y comunicación en situaciones de pérdida.
+
+PetPass propone una solución digital multiplataforma
+dirigida principalmente a tutores de mascotas de La Paz.
+
+## 3. Funcionalidades ECM
+
+- Registro e inicio de sesión de tutores.
+- Gestión de mascotas asociadas a una cuenta.
+- Carnet digital con código QR.
+- Exportación del carnet web en PDF.
+- Exportación del carnet móvil en PNG.
+- Perfil público mediante identificador UUID.
+- Gestión de consentimiento y privacidad.
+- Historial médico de mascotas.
+- Alertas comunitarias de pérdida y resolución.
+- Mapa de lugares de interés y ubicación GPS.
+- Integración de datos entre web y Android.
+- Protección de recursos privados por usuario.
+
+## 4. Servicios públicos
+
+| Servicio | Enlace |
+|---|---|
+| Aplicación web | [PetPass Web](https://petpass-la-paz-web.onrender.com) |
+| API REST | https://petpass-la-paz-api.onrender.com |
+| Health | [Estado API](https://petpass-la-paz-api.onrender.com/api/health) |
+| Repositorio Android | [PetPass Móvil](https://github.com/heycamQC/petpass-movil) |
+| APK Android | [Descargar v1.1.0](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk) |
+| EAS Build | [Compilación Android](https://expo.dev/accounts/heycam/projects/petpass-movil/builds/ed2aa827-a97f-4f01-9c6f-5616110582e4) |
+
+La APK instalada no requiere Expo Go, Metro ni un
+servidor local para acceder al entorno de producción.
+
+## 5. Versión ECM
+
+- Versión: 1.1.0.
+- Web/API SHA evaluado:
+  8b6b69eea2c55aacb67a5a7894d5fba33cbd5b8f
+- Android SHA compilado:
+  20004e97b88f79c64c0d009b62a16882d5e6b28c
+- Android versionCode: 2.
+- EAS Build ID:
+  ed2aa827-a97f-4f01-9c6f-5616110582e4
+- Tag web/API: v1.1.0.
+- Tag Android previsto: v1.1.0, sujeto a verificación
+  y aprobación del cierre.
+
+Los commits documentales posteriores no representan
+una nueva compilación ni un nuevo despliegue.
+
+## 6. Stack tecnológico
+
+### Frontend web
+
+- React.
+- Vite.
+- JavaScript.
+- HTML y CSS.
+- Consumo de API REST mediante HTTPS en producción.
+
+### Backend
+
+- Node.js 24.
+- Express.
+- SQLite.
+- Autenticación mediante sesiones y tokens opacos.
+- Autorización de recursos por propietario.
+- Validación de consentimiento para perfiles públicos.
+
+### Aplicación móvil
+
+- React Native.
+- Expo SDK 58.
+- SecureStore.
+- EAS Build.
+- Android APK.
+
+## 7. Arquitectura
+
+La aplicación web y la aplicación móvil utilizan
+una API REST centralizada.
+
+El backend controla la autenticación, la autorización,
+la propiedad de los recursos y la exposición autorizada
+de información pública.
+
+La información se comparte al volver a consultar
+la API. No se implementa sincronización en tiempo real
+mediante WebSockets.
+
+Consultar el [diagrama de arquitectura ECM](docs/ecm/ARQUITECTURA_ECM.md).
+
+## 8. Ejecución local
+
+Requisitos:
+
+- Git.
+- Node.js 24.
+- npm.
+- Visual Studio Code o editor equivalente.
+
+Clonar el repositorio:
+
+```bash
+git clone https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass.git
+cd Protecto_Interactivo_PetPass
+```
+
+### Frontend
+
+Desde la raíz del proyecto:
+
+```bash
+npm ci
+npm run dev
+```
+
+### Backend
+
+Desde una terminal independiente:
+
+```bash
+cd backend
+npm ci
+npm run dev
+```
+
+Consultar los archivos de configuración de ejemplo,
+especialmente `.env.example`, para preparar el entorno
+local con los nombres de variables existentes.
+
+Utilizar una base de datos local separada durante
+el desarrollo. No utilizar ni modificar la base de
+producción para pruebas locales de desarrollo.
+
+No publicar contraseñas, tokens ni archivos de entorno
+con información sensible.
+
+## 9. Autenticación y privacidad
+
+Los recursos privados se encuentran asociados
+al tutor autenticado.
+
+La API controla el acceso a mascotas, historial
+médico y operaciones sobre recursos propios.
+
+El perfil público utiliza un identificador UUID.
+Los datos del tutor se muestran únicamente según
+los consentimientos correspondientes.
+
+La cuenta Demo está destinada a demostraciones
+académicas y su contraseña no se publica en el
+repositorio.
+
+## 10. Equipo y participación ECM
+
+### Soledad Vásquez
+
+- Autenticación web: Parte 2, PR #88, #89 y #90.
+- Recursos backend: Parte 4, PR #92.
+- Mejoras funcionales y visuales web: Parte 5, PR #94.
+- QA de APK y servicios públicos.
+- Preparación del cierre documental ECM.
+
+### Heidy
+
+- Autenticación backend: Parte 1, PR #87.
+- Correcciones de autenticación móvil.
+- Cierre de recursos backend, PR #93.
+- Correcciones web: PR #95.
+- Mejoras móviles: Parte 6, PR #23 del repositorio móvil.
+- Integración ECM web: PR #96.
+- Preparación de APK y cierre móvil.
+- Despliegue web y QA de producción.
+
+### Daniel
+
+- Implementación de autenticación móvil:
+  referencia a5dc284 y PR #22 del repositorio móvil.
+- Despliegue de API ECM en Render.
+- Validación de los servicios de producción.
+
+Los aportes se complementan con el historial de
+commits, Pull Requests y documentación EC4 conservada
+en ambos repositorios.
+
+## 11. QA y documentación
+
+Resumen del QA final reportado:
+
+- API de producción, Daniel: 6/6.
+- Web de producción, Heidy: 13/13.
+- Expo Go contra producción, Heidy: 10/10.
+- Integración I-02: 6/6.
+- APK instalada, Soledad: 17/17 reportadas como PASA.
+- Servicios públicos, Soledad: 5/5 reportadas como PASA.
+
+Consultar las matrices para conocer evidencias,
+alcance de las pruebas y respaldos pendientes.
+
+Documentación principal:
+
+- [Matriz oficial de pruebas](PRUEBAS.md).
+- [Parte 1 - Backend Auth](docs/ecm/PARTE1_BACKEND_AUTH.md).
+- [Parte 2 - Web Auth](docs/ecm/PARTE2_WEB_AUTH.md).
+- [Parte 4 - Recursos](docs/ecm/PARTE4_BACKEND_RESOURCES.md).
+- [Parte 5 - Mejoras web](docs/ecm/PARTE5_WEB_ENHANCEMENTS.md).
+- [Integración I-02](docs/ecm/INTEGRACION_I02.md).
+- [Arquitectura ECM](docs/ecm/ARQUITECTURA_ECM.md).
+- [Cierre final ECM](docs/ecm/PARTE7_CIERRE_FINAL.md).
+- [QA APK Android](https://github.com/heycamQC/petpass-movil/blob/main/docs/ecm/PARTE7_QA_APK_SOLEDAD.md).
+
+## 12. Limitaciones conocidas
+
+- SQLite en Render Free utiliza almacenamiento
+  efímero en este despliegue.
+- Los datos y sesiones pueden perderse al reiniciar
+  o reemplazar la instancia.
+- Una base nueva puede generar nuevos identificadores
+  públicos para los recursos semilla.
+- Render puede presentar tiempos de arranque en frío.
+- La recuperación de contraseña por correo no cuenta
+  con un proveedor de envío implementado.
+- La sincronización entre plataformas requiere
+  volver a consultar los datos.
+- El build web presenta una advertencia de tamaño
+  de bundle, sin impedir su compilación.
+- El proyecto debe utilizar datos ficticios en las
+  demostraciones académicas.
+
+## 13. Estado de cierre
+
+Producto ECM v1.1.0 desplegado y APK compilada.
+
+La documentación final se prepara sin modificar
+el código evaluado ni generar un nuevo despliegue.
+
+La aprobación de Pull Requests, verificación de tags
+y publicación de Releases forman parte del cierre
+documental definitivo.
+
+---
+
+# Archivo histórico del proyecto — EC4
+
+La documentación que continúa a continuación
+corresponde al historial del proyecto y se conserva
+como evidencia de las entregas anteriores.

@@ -157,3 +157,219 @@ Los resultados constituyen una referencia funcional de la versión `v1.0` para c
 - **PASA:** 12 / 12 (11 en Web + APK, 1 HTTP directo en API con N/A justificado en APK)
 - **FALLA:** 0
 - **NO EJECUTADA:** 0
+---
+
+# ECM — QA de producción y cierre final
+
+## 1. Identificación
+
+- Proyecto: PetPass La Paz.
+- Entrega: ECM.
+- Partes: 7.6 y 7.7.
+- Responsable QA final: Soledad Vásquez.
+- Fecha de ejecución: 09/12/2026.
+- Versión del producto: 1.1.0.
+- Entorno: producción HTTPS.
+
+## 2. Versiones evaluadas
+
+| Componente | SHA |
+|---|---|
+| Web/API | 8b6b69eea2c55aacb67a5a7894d5fba33cbd5b8f |
+| APK Android | 20004e97b88f79c64c0d009b62a16882d5e6b28c |
+
+API:
+https://petpass-la-paz-api.onrender.com
+
+Web:
+https://petpass-la-paz-web.onrender.com
+
+EAS Build:
+ed2aa827-a97f-4f01-9c6f-5616110582e4
+
+## 3. Criterios de evaluación
+
+- PASA: resultado esperado observado.
+- FALLA: resultado distinto del esperado.
+- LIMITACIÓN: impedimento conocido y documentado.
+- PENDIENTE: caso todavía no ejecutado.
+- PARCIAL: solo se comprobó parte del caso.
+
+El estado funcional reportado se distingue de
+la disponibilidad de evidencias individuales.
+
+## 4. Consolidación de QA histórico
+
+| Bloque | Resultado reportado | Observación |
+|---|---|---|
+| Parte 4 | 94 comprobaciones locales | Conservar informe original |
+| Parte 5 | 48/49 PASA | 1 limitación GPS local |
+| GPS Parte 5 | PASA en HTTPS | Revalidación posterior |
+| Parte 6 | 80/80 comprobaciones | Matriz original: 10 completas y 16 parciales al corte |
+| I-02 | 6/6 PASA | Integración local |
+| API producción | 6/6 PASA | Daniel |
+| Web producción | 13/13 PASA | Heidy |
+| Expo Go producción | 10/10 PASA | Heidy |
+
+Las comprobaciones históricas no se suman como
+casos independientes de la matriz final de 22 pruebas.
+
+## 5. Validación de API por Daniel
+
+- Render: LIVE.
+- SHA desplegado: 8b6b69e.
+- URL base: sin cambios.
+- Auto-Deploy: OFF.
+- Incidencias reportadas: ninguna.
+
+| Caso | Resultado reportado |
+|---|---|
+| Health HTTP 200 | PASA |
+| Mascotas sin token HTTP 401 | PASA |
+| Login Demo y /me | PASA |
+| Mascotas e historial | PASA |
+| Perfil público y privacidad | PASA |
+| Lugares y alertas | PASA |
+
+Datos reportados al momento de la validación:
+
+- 6 mascotas semilla.
+- 3 registros de historial.
+- 13 lugares.
+- 6 alertas.
+
+Los conteos representan el estado observado por
+Daniel durante su validación y pueden variar debido
+a recursos QA o recreación de la base de datos.
+
+## 6. Dispositivos Android
+
+| Dispositivo | Modelo | Android | Red | Instalación |
+|---|---|---|---|---|
+| A | Pendiente de documentar | Pendiente | Pendiente | Pendiente |
+| B | Pendiente de documentar | Pendiente | Pendiente | Pendiente |
+
+Fecha: 09/12/2026.
+
+Versión APK: 1.1.0 / versionCode 2.
+
+## 7. Matriz QA APK instalada
+
+Resultados funcionales reportados por Soledad.
+
+| ID | Entorno | Acción | Esperado | Obtenido reportado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| A01 | APK A | Instalar y abrir | APK independiente | Funcionamiento confirmado | PASA | Por referenciar |
+| A02 | APK A | Identidad visual | Nombre, logo y versión correctos | Validación reportada | PASA | Por referenciar |
+| A03 | APK A | Login Demo | Sesión y tutor correctos | Login confirmado | PASA | Reporte de ejecución |
+| A04 | APK A | Mascotas semilla | Consulta correcta | Validación reportada | PASA | Por referenciar |
+| A05 | APK A | Crear y editar mascota | Cambios guardados | Funcionamiento confirmado | PASA | Por referenciar |
+| A06 | APK A | Cámara y galería | Gestionar fotos y permisos | Validación reportada | PASA | Por referenciar |
+| A07 | APK A | Carnet y PNG | Exportación legible | Validación reportada | PASA | Por referenciar |
+| A08 | APK/Web | Escáner QR | Perfil correcto y rechazo de QR inválido | Validación reportada | PASA | Por referenciar |
+| A09 | APK/Web | Privacidad | Respetar consentimiento | Validación reportada | PASA | Por referenciar |
+| A10 | APK A | Contacto autorizado | Preparar acciones y GPS | Validación reportada | PASA | Por referenciar |
+| A11 | APK/Web | Historial médico | Gestión y consulta compartida | Validación reportada | PASA | Por referenciar |
+| A12 | APK/Web | Pérdida y resolución | Actualización de estado | Validación reportada | PASA | Por referenciar |
+| A13 | APK A | Mapa y GPS | Ubicación, filtros y permisos | Validación reportada | PASA | Por referenciar |
+| A14 | APK/Web | Cruce de datos | Crear en móvil y editar en web | Integración aprobada según reporte | PASA | Por referenciar |
+| A15 | APK A | Sesión y logout | Persistencia y cierre correcto | Validación reportada | PASA | Por referenciar |
+| A16 | APK A | Datos móviles | Acceso sin servidor local | Validación reportada | PASA | Por referenciar |
+| A17 | APK B | Segundo Android | Instalar y consultar | Validación reportada | PASA | Datos del dispositivo pendientes |
+
+### Resultado APK reportado
+
+- PASA: 17.
+- FALLA: 0.
+- LIMITACIÓN: 0.
+- PENDIENTE funcional reportado: 0.
+
+Total reportado: 17/17.
+
+## 8. Comprobación independiente de servicios públicos
+
+| ID | Entorno | Acción | Esperado | Obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| S01 | API producción | GET /api/health | HTTP 200 | HTTP 200, status ok | PASA | Salida PowerShell |
+| S02 | API producción | GET /api/mascotas sin token | HTTP 401 | HTTP 401 | PASA | Salida PowerShell |
+| S03 | Web/otra red | Login, PDF y QR | Acceso y PDF correcto | Validación reportada | PASA | Por referenciar |
+| S04 | Web HTTPS | GPS | Ubicación sin excepciones de seguridad | Validación reportada | PASA | Por referenciar |
+| S05 | Web/API | Aislamiento entre cuentas QA | Recursos privados protegidos | Aprobación funcional reportada | PASA reportado | Detalle HTTP pendiente de documentar |
+
+### Evidencia S01
+
+Fecha: miércoles, 9 de diciembre de 2026.
+
+Hora local: 09:52:32.
+
+```text
+HTTP 200
+{"status":"ok"}
+```
+
+### Evidencia S02
+
+Solicitud sin token de autenticación.
+
+```text
+GET /api/mascotas
+HTTP 401
+```
+
+### Resultado servicios públicos reportado
+
+- PASA reportado: 5.
+- FALLA reportada: 0.
+- LIMITACIÓN reportada: 0.
+- PENDIENTE funcional reportado: 0.
+
+Total reportado: 5/5.
+
+Para considerar cerrado S05 se debe adjuntar el
+detalle de la comprobación HTTP sobre recursos QA
+propios o documentar expresamente su ausencia.
+
+## 9. Resumen general
+
+| Bloque | Casos | PASA reportado |
+|---|---:|---:|
+| APK Android | 17 | 17 |
+| Servicios públicos | 5 | 5 |
+| Total | 22 | 22 |
+
+El resultado funcional reportado es de 22/22.
+La revisión documental de las evidencias y los
+datos de los dispositivos continúa pendiente.
+
+## 10. Incidencias y limitaciones
+
+No se reportaron fallos funcionales en la matriz
+final presentada por Soledad.
+
+Limitaciones conocidas del producto:
+
+- Almacenamiento SQLite efímero en Render Free.
+- Posible pérdida de datos y sesiones por reinicios.
+- Arranque en frío del servicio.
+- Recuperación por correo sin proveedor de envío.
+- Sincronización por actualización o reconsulta.
+- Advertencia de tamaño de bundle web.
+- Auditoría móvil previa con 3 vulnerabilidades
+  moderadas en dependencias transitivas de Expo.
+
+No aplicar correcciones automáticas que alteren
+las dependencias o el producto compilado durante
+el cierre documental.
+
+## 11. Evidencia y referencias
+
+- [QA APK Soledad](https://github.com/heycamQC/petpass-movil/blob/main/docs/ecm/PARTE7_QA_APK_SOLEDAD.md).
+- [Integración I-02](docs/ecm/INTEGRACION_I02.md).
+- [Arquitectura ECM](docs/ecm/ARQUITECTURA_ECM.md).
+- [Cierre final](docs/ecm/PARTE7_CIERRE_FINAL.md).
+
+No publicar contraseñas, tokens, números personales,
+ubicaciones privadas ni datos de terceros.
+
+El cierre definitivo requiere revisión de evidencias,
+aprobación del equipo y verificación de tags.
