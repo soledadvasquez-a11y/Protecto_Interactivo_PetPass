@@ -13,7 +13,8 @@
 | Responsable de QA y cierre | Soledad Vásquez |
 | Fecha de QA | 09/12/2026 |
 | Revisión y aceptación | Heidy / equipo |
-| Estado | Correcciones documentales en revisión |
+| Estado | Producto versionado; ajuste documental final listo para integración y aceptación |
+| Actualización | 10/12/2026 |
 
 ECM corresponde a la etapa interna de mejoras
 posteriores a EC4, orientada al fortalecimiento
@@ -180,24 +181,22 @@ validación distintos.
 No se suman como casos independientes del
 QA final de 22 pruebas.
 
-### 8.2. QA final de Soledad
+### 8.2. QA final consolidado (Soledad y complemento de Heidy)
 
 | Bloque | Total | PASA | FALLA | PARCIAL | LIMITACIÓN | PENDIENTE |
 |---|---:|---:|---:|---:|---:|---:|
 | APK instalada | 17 | 17 | 0 | 0 | 0 | 0 |
-| Servicios públicos | 5 | 4 | 0 | 1 | 0 | 0 |
-| Total | 22 | 21 | 0 | 1 | 0 | 0 |
+| Servicios públicos | 5 | 5 | 0 | 0 | 0 | 0 |
+| Total | 22 | 22 | 0 | 0 | 0 | 0 |
 
 A17: PASA reportado.
 
 Se completaron las siete subcomprobaciones
 del segundo Android.
 
-S05: comprobaciones ejecutadas satisfactorias,
-con alcance de autorización de escritura pendiente
-de aceptación.
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
 
-### 8.3. Aislamiento HTTP S05
+### 8.3. Aislamiento HTTP S05 — ejecución original de Soledad (09/12)
 
 | Comprobación | Resultado observado |
 |---|---|
@@ -214,13 +213,12 @@ Recurso temporal de prueba: QA-A-Coco.
 La consulta privada ajena fue rechazada
 y la alerta comunitaria permaneció visible.
 
-No se ejecutó una modificación HTTP mediante
+En esta ejecución original no se ejecutó una modificación HTTP mediante
 PUT desde la cuenta ajena.
 
-Por tanto, el rechazo de escritura HTTP no
-se considera comprobado.
+Por tanto, en el reporte original el rechazo de escritura HTTP no se consideraba comprobado.
 
-Debe confirmarse si ambas sesiones correspondieron
+En el reporte original quedó sin confirmar si ambas sesiones correspondieron
 exclusivamente a cuentas dedicadas a QA o si
 se reutilizó una cuenta Demo.
 
@@ -230,6 +228,14 @@ Cierre de sesiones temporales:
 
 El detalle de las comprobaciones se encuentra
 en la matriz oficial PRUEBAS.md.
+
+### 8.4. Validación complementaria de S05 (10/12)
+
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
+
+En una primera ejecución complementaria, las sesiones A/B devolvieron 401 antes de su expiración prevista; el nuevo login A también devolvió 401. El perfil público por UUID anterior devolvió 404 y la alerta marcada QA desapareció del listado. Los nuevos IDs de usuario fueron 2 y 3 frente a 4 y 5 anteriores. Es evidencia de pérdida de disponibilidad de esos datos, compatible con reinicialización de SQLite efímera en Render; la causa exacta no está confirmada mediante logs. No se reutilizaron identificadores anteriores para operar. El segundo intento se ejecutó de forma continua y pasó. La incidencia de persistencia permanece como limitación, no se oculta ni se cuenta como caso adicional de la matriz de 22.
+
+Ver subcasos S05.01–S05.10 y registro de consola E10 en [PRUEBAS.md](../../PRUEBAS.md).
 
 ## 9. Evidencias y dispositivos
 
@@ -373,7 +379,7 @@ con el equipo y sus referencias reales.
 | Plan o necesidad ECM | Entrega / evidencia | Estado |
 |---|---|---|
 | Autenticación básica y sesiones | Partes 1-3 e I-01 | Implementado |
-| Recursos privados por tutor | Parte 4 y S05 | Implementado; QA de escritura ajena con alcance pendiente |
+| Recursos privados por tutor | Parte 4 y S05 | Implementado; escritura ajena rechazada en producción (S05, E10) |
 | Perfil público y privacidad | Partes 4-6 e I-02 | Implementado mediante UUID y consentimiento |
 | Carnet compartible | PDF web y PNG Android | Implementado |
 | Historial médico | Partes 4-6 | Implementado |
@@ -382,7 +388,7 @@ con el equipo y sus referencias reales.
 | Integración multiplataforma | I-02, PR #96 y #24 | Implementado mediante API compartida |
 | Publicación de servicios | Render y EAS | Producto publicado y APK compilada |
 | QA APK real | A01-A17 | 17/17 PASA reportado |
-| Cierre y versionado | Parte 7, PR #97 y #26 | Correcciones finales en revisión |
+| Cierre y versionado | Parte 7, PR #97, #98, #26 y #27 | Tags verificados; Releases publicadas según confirmación; aceptación final pendiente |
 
 La tabla resume el alcance documentado en ECM.
 
@@ -448,7 +454,7 @@ Ocultar controles de edición no sustituye las
 comprobaciones de autorización del backend.
 
 Evidencia: S05, consulta propia HTTP 200,
-consulta ajena HTTP 404 y canEdit=false.
+consulta ajena HTTP 404, canEdit=false y PUT ajeno HTTP 404 con integridad comprobada (E10).
 
 Mejora futura: incorporar pruebas automatizadas
 de lectura y escritura con cuentas aisladas
@@ -565,7 +571,7 @@ los SHA esperados.
 Los cambios locales de PRUEBAS.md se conservaron
 en la nueva rama Web y se revisaron sin perderlos.
 
-### 14.4. Correcciones previstas
+### 14.4. Correcciones solicitadas y realizadas
 
 Web:
 
@@ -589,21 +595,19 @@ servicios Render ni datos semilla.
 
 ### 14.5. Integración de correcciones
 
-| Repositorio | PR de correcciones | Main final | Estado |
-|---|---|---|---|
-| Web/API | Pendiente de registrar | Pendiente | En preparación |
-| Android | Pendiente de registrar | Pendiente | En preparación |
+| Repositorio | PR de correcciones | Commit de trabajo | Main tras PR | Estado |
+|---|---|---|---|---|
+| Web/API | [#98](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/pull/98) | `ec9a3af` | `98329dc7fa95dcd108e1d19820785e027134fdc1` | Integrado |
+| Android | [#27](https://github.com/heycamQC/petpass-movil/pull/27) | `debaf2c` | `3835d82973b74924884b8ac8d09e1828682a8423` | Integrado |
 
-La comprobación posterior al merge deberá
-confirmar diferencias exclusivamente documentales
-respecto a los SHA de producto.
+La verificación Git posterior a los merges confirma respecto a `8b6b69e` y `20004e9` exactamente las rutas documentales indicadas en 14.3, sin cambios funcionales ni de configuración. Respecto a los PR #97/#26, el último ciclo modificó tres documentos web y dos móviles. El ajuste de orden de los README y PRUEBAS.md se prepara a partir de estos SHA, sin alterar el código ni las matrices de resultados. El PR de este ajuste aún debe integrarse; no se atribuye un SHA futuro.
 
 ## 15. Tags y Releases
 
 | Repositorio | Tag | SHA objetivo | Estado |
 |---|---|---|---|
-| Web/API | v1.1.0 | 8b6b69e | Existente según guía; revalidación pendiente |
-| Android | v1.1.0 | 20004e9 | Creación o verificación pendiente |
+| Web/API | v1.1.0 | `8b6b69eea2c55aacb67a5a7894d5fba33cbd5b8f` | Verificado en remoto (`e1d77eef56ed1b98f828d0023c1dd8b3453f8896`) |
+| Android | v1.1.0 | `20004e97b88f79c64c0d009b62a16882d5e6b28c` | Publicado y verificado el 10/12/2026 (`9856580bd39d6bb3998d1dd57af9f6e727c77e2b`) |
 
 Tags históricos que deben conservarse:
 
@@ -617,14 +621,12 @@ documental posterior.
 
 ### Releases
 
-- [Releases Web/API](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/releases).
-- [Releases Android](https://github.com/heycamQC/petpass-movil/releases).
+- [Web/API v1.1.0](https://github.com/soledadvasquez-a11y/Protecto_Interactivo_PetPass/releases/tag/v1.1.0).
+- [Android v1.1.0](https://github.com/heycamQC/petpass-movil/releases/tag/v1.1.0).
 
-Estado: publicación o verificación definitiva
-pendiente de aprobación.
+Las dos Releases v1.1.0 fueron publicadas según confirmación de la responsable del cierre el 10/12/2026. Los tags se verificaron mediante Git remoto. La apertura de las Releases y la descarga del adjunto APK quedan como comprobación final por el equipo; no se acredita aquí una descarga independiente.
 
-No crear Releases duplicadas ni modificar
-tags históricos.
+No crear Releases duplicadas ni modificar tags históricos.
 
 ## 16. Checklist de cierre
 
@@ -643,19 +645,21 @@ tags históricos.
 - [x] Consultas HTTP de aislamiento ejecutadas.
 - [x] Permisos de alerta comprobados.
 - [x] Sesiones temporales cerradas.
-- [ ] Aceptación del alcance de S05.
-- [ ] Evidencias finales revisadas.
-- [ ] README y matriz oficial revisados.
-- [ ] Informe QA Android revisado.
-- [ ] Arquitectura e I-02 verificados.
+- [x] S05 completo: 10/10 subcomprobaciones, ejecución complementaria del 10/12.
+- [x] Evidencias textuales revisadas; capturas originales no incluidas en los ZIP.
+- [x] README y matriz oficial revisados; ajuste de orden preparado.
+- [x] Informe QA Android revisado.
+- [x] Arquitectura e I-02 conservados y revisados.
 - [ ] Retrospectiva contrastada con el Plan Maestro.
-- [ ] Nuevos PR de correcciones creados.
-- [ ] Revisión y aprobación de ambos PR.
-- [ ] Merge documental de ambos repositorios.
-- [ ] Diff posterior al merge verificado.
-- [ ] Tag Web revalidado.
-- [ ] Tag Android creado o verificado.
-- [ ] Releases verificadas.
+- [x] Nuevos PR de correcciones creados.
+- [x] Revisión documental de los PR #98 y #27 realizada; integrados según Git.
+- [x] Merge documental de ambos repositorios.
+- [x] Diff posterior al merge verificado.
+- [x] Tag Web revalidado.
+- [x] Tag Android creado o verificado.
+- [x] Publicación de ambas Releases confirmada por la responsable del cierre.
+- [ ] Comprobar apertura de ambas Releases y descarga del adjunto APK.
+- [ ] Integrar y verificar los últimos PR exclusivamente documentales.
 - [ ] Entrega aceptada por Heidy y el equipo.
 
 ### Preparación académica posterior
@@ -668,34 +672,17 @@ actividad posterior al cierre técnico ECM.
 
 ## 17. Conclusión
 
-PetPass ECM cuenta con una aplicación web,
-una API pública HTTPS y una APK Android v1.1.0.
+El producto ECM está publicado y versionado. Los PR de Soledad #97 y #98 (web/API) y #26 y #27 (Android) están integrados; las comparaciones Git contra los commits de producto confirmaron únicamente cambios documentales. El QA final consolidado registra 22 PASA, 0 FALLA y 0 PARCIAL en la matriz final (17/17 APK reportadas y 5/5 servicios públicos).
 
-La validación funcional de Android presenta
-17/17 casos PASA reportados, incluyendo el
-segundo dispositivo.
+**S05: PASA (10/10 subcomprobaciones)** tras la validación complementaria ejecutada por Heidy el 10/12/2026 (02:43:24–02:43:31, hora local), con dos cuentas nuevas exclusivamente QA. PUT propio HTTP 200 y ajeno HTTP 404 para mascota y alerta; ambos recursos permanecieron intactos tras los intentos ajenos. Limpieza y cierre de sesiones verificados. Se conserva el reporte original de Soledad del 09/12 como antecedente parcial.
 
-Los servicios públicos presentan cuatro casos
-PASA y un caso parcial de alcance.
+Las dos Releases v1.1.0 fueron publicadas según confirmación de la responsable del cierre el 10/12/2026. Los tags se verificaron mediante Git remoto. La apertura de las Releases y la descarga del adjunto APK quedan como comprobación final por el equipo; no se acredita aquí una descarga independiente.
 
-Las comprobaciones ejecutadas de S05 resultaron
-satisfactorias, sin acreditar una escritura
-HTTP ajena rechazada.
+El cierre técnico documental queda listo para aceptación del equipo después de integrar este último ajuste y comprobar los enlaces. El PDF de las diapositivas, el ensayo y la defensa pertenecen al Hito 5; no constituyen una nueva fase de desarrollo ECM.
 
-No se reportaron fallos funcionales en las
-comprobaciones de la matriz final.
+No se requiere modificar código, desplegar Render ni recompilar la APK. La incidencia de persistencia observada el 10/12 permanece documentada en PRUEBAS.md; no se garantiza persistencia durable.
 
-La aceptación definitiva queda condicionada
-a la revisión del alcance y evidencias,
-aprobación de los PR, verificación del
-versionado y aceptación del equipo.
-
-Estado:
-
-CORRECCIONES DOCUMENTALES EN REVISIÓN.
-
-No se requiere modificar el producto,
-realizar nuevos despliegues ni recompilar la APK.
+La validación Android de 17/17 y los resultados de servicios públicos corresponden a los reportes del equipo, no a una ejecución independiente adicional.
 
 ## 18. Referencias
 
