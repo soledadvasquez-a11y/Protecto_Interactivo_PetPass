@@ -1,0 +1,8 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.45", fontname="DejaVu Sans", labelloc="t", fontsize=18]; node [shape=box, style="rounded,filled", fillcolor="#FAF7EF", color="#5E5A57", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"]; edge [color="#5E5A57", fontname="DejaVu Sans", fontsize=10, arrowsize=0.7];
+rankdir=TB; label="PetPass v1.1.0 | Arquitectura cliente-servidor";
+ tutor [label="Tutor autenticado",fillcolor="#EFD8A2"]; visitante [label="Visitante sin sesión",fillcolor="#EFD8A2"];
+ subgraph cluster_client {label="Clientes";labeljust="l";color="#8DA7CC";web [label="Web React + Vite\nRender Static Site\nsessionStorage",fillcolor="#DCE7F4"]; mobile [label="APK Android\nReact Native + Expo\nSecureStore",fillcolor="#DCE7F4"]; public [label="Perfil público web\nUUID / QR",fillcolor="#DCE7F4"]; }
+ subgraph cluster_server {label="Render · servicio API";labelloc="b";labeljust="l";color="#6F8E5B"; server [label="Node.js 24 + Express\nREST · JSON · controladores",fillcolor="#E6EDDB"]; auth [label="Validación sesión / propiedad\nreglas de negocio",fillcolor="#E6EDDB"]; db [shape=cylinder,label="SQLite (archivo)\nalmacenamiento efímero",fillcolor="#FBE8DF"]; server -> auth [label="rutas protegidas"]; auth -> db [label="SQL parametrizado"]; server -> db [label="lectura pública",style=dashed]; }
+ tutor -> web; tutor -> mobile; visitante -> public; web -> server [label="HTTPS / Bearer",dir=both]; mobile -> server [label="HTTPS / Bearer",dir=both]; public -> server [label="HTTPS / GET público",dir=both]; mobile -> public [label="QR / enlace",style=dashed]; web -> public [label="QR / enlace",style=dashed];
+}

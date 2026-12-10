@@ -1443,3 +1443,45 @@ Las pruebas de escaneo físico de QR y la integración de las URL públicas en R
 Los cambios implementados, las configuraciones de Render, las evidencias de pruebas y las limitaciones conocidas están documentados en:
 
 `docs/ec4/PARTE4_WEB_RENDER.md`
+
+
+---
+
+## Hito 5 - Defensa final
+
+Documentación consolidada del proyecto PetPass La Paz,
+correspondiente al semestre II-2026.
+
+| Documento | Evidencia |
+|---|---|
+| Índice de documentación | [Documentación Hito 5](docs/hito5/README.md) |
+| Arquitectura técnica | [Arquitectura](docs/hito5/ARQUITECTURA.md) |
+| Gestión y evolución del alcance | [Gestión del proyecto](docs/hito5/GESTION_Y_ALCANCE.md) |
+| Evolución UX/UI | [Comparativa de interfaces (PDF)](docs/hito5/EVOLUCION_UX_UI.pdf) |
+| Contribuciones individuales | [Matriz de contribuciones (PDF)](docs/hito5/CONTRIBUCIONES.pdf) |
+| QA, publicación y limitaciones | [Informe consolidado](docs/hito5/QA_PUBLICACION_LIMITACIONES.md) |
+| Retrospectiva | [Lecciones aprendidas](docs/hito5/RETROSPECTIVA.md) |
+
+### Diagramas técnicos
+
+- [Arquitectura cliente-servidor](docs/hito5/diagramas/01_arquitectura.png)
+- [Modelo de datos SQLite](docs/hito5/diagramas/02_modelo_datos.png)
+- [Autenticación y autorización](docs/hito5/diagramas/03_autenticacion.png)
+- [Arquitectura de despliegue](docs/hito5/diagramas/04_despliegue.png)
+
+### Gestión y seguimiento
+
+- [GitHub Project - PetPass La Paz](https://github.com/users/heycamQC/projects/1)
+
+El tablero consolida retrospectivamente las actividades
+del semestre a partir de las evidencias disponibles.
+
+La documentación corresponde a la versión v1.1.0
+del producto web, API y aplicación Android.
+
+### Presentación final - Hito 5
+
+- [Descargar presentación final (PDF)](docs/hito5/PRESENTACION_FINAL.pdf)
+
+Presentación de la defensa final de PetPass La Paz,
+Equipo Gatos, semestre II-2026.
