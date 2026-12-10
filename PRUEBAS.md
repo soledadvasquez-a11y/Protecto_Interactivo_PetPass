@@ -158,18 +158,21 @@ Los resultados constituyen una referencia funcional de la versión `v1.0` para c
 - **FALLA:** 0
 - **NO EJECUTADA:** 0
 ---
-
 # ECM — QA de producción y cierre final
 
 ## 1. Identificación
 
-- Proyecto: PetPass La Paz.
-- Entrega: ECM.
-- Partes: 7.6 y 7.7.
-- Responsable QA final: Soledad Vásquez.
-- Fecha de ejecución: 09/12/2026.
-- Versión del producto: 1.1.0.
-- Entorno: producción HTTPS.
+| Campo | Valor |
+|---|---|
+| Proyecto | PetPass La Paz |
+| Asignatura | Taller de Proyectos Interactivos (IMU-324) |
+| Etapa | ECM |
+| Partes | 7.6 y 7.7 |
+| Responsable de QA final | Soledad Vásquez |
+| Fecha | 09/12/2026 |
+| Versión | v1.1.0 |
+| Modalidad | Pruebas funcionales manuales y comprobaciones HTTP |
+| Entorno | Producción HTTPS |
 
 ## 2. Versiones evaluadas
 
@@ -178,48 +181,64 @@ Los resultados constituyen una referencia funcional de la versión `v1.0` para c
 | Web/API | 8b6b69eea2c55aacb67a5a7894d5fba33cbd5b8f |
 | APK Android | 20004e97b88f79c64c0d009b62a16882d5e6b28c |
 
-API:
-https://petpass-la-paz-api.onrender.com
+- Web: https://petpass-la-paz-web.onrender.com
+- API: https://petpass-la-paz-api.onrender.com
+- Health: https://petpass-la-paz-api.onrender.com/api/health
+- APK: [Descargar v1.1.0](https://expo.dev/artifacts/eas/Wkvs-dRO9SHjR5yi1kh09CCGGyyt8tTnQx3O2Y1CTrA.apk).
+- EAS Build: ed2aa827-a97f-4f01-9c6f-5616110582e4.
+- versionCode: 2.
+- Expo SDK: 58.
 
-Web:
-https://petpass-la-paz-web.onrender.com
+## 3. Metodología y criterios
 
-EAS Build:
-ed2aa827-a97f-4f01-9c6f-5616110582e4
+Las verificaciones se realizaron utilizando
+PetPass Web, la API pública y la APK Android
+instalada en dispositivos físicos.
 
-## 3. Criterios de evaluación
+La APK no depende de Expo Go, Metro ni un
+servidor local durante estas comprobaciones.
 
-- PASA: resultado esperado observado.
-- FALLA: resultado distinto del esperado.
+Se utilizaron recursos ficticios de prueba
+y se comprobaron funciones de lectura, escritura,
+integración y autorización.
+
+Estados:
+
+- PASA: resultado esperado observado o reportado.
+- FALLA: comportamiento diferente del esperado.
+- PARCIAL: comprobación de alcance incompleto.
 - LIMITACIÓN: impedimento conocido y documentado.
 - PENDIENTE: caso todavía no ejecutado.
-- PARCIAL: solo se comprobó parte del caso.
 
-El estado funcional reportado se distingue de
-la disponibilidad de evidencias individuales.
+Se distingue entre resultados reportados,
+evidencia textual directa y capturas disponibles.
+
+No se atribuyen respuestas HTTP que no fueron
+observadas durante la ejecución correspondiente.
 
 ## 4. Consolidación de QA histórico
 
-| Bloque | Resultado reportado | Observación |
+| Bloque | Resultado reportado | Entorno y observación |
 |---|---|---|
-| Parte 4 | 94 comprobaciones locales | Conservar informe original |
-| Parte 5 | 48/49 PASA | 1 limitación GPS local |
-| GPS Parte 5 | PASA en HTTPS | Revalidación posterior |
-| Parte 6 | 80/80 comprobaciones | Matriz original: 10 completas y 16 parciales al corte |
-| I-02 | 6/6 PASA | Integración local |
-| API producción | 6/6 PASA | Daniel |
-| Web producción | 13/13 PASA | Heidy |
-| Expo Go producción | 10/10 PASA | Heidy |
+| Parte 4 | 94 comprobaciones satisfactorias | Local |
+| Parte 5 | 48/49 PASA | Una limitación GPS local |
+| GPS Parte 5 | PASA | Revalidación HTTPS posterior |
+| Parte 6 | 80 comprobaciones satisfactorias | Matriz de 26 casos: 10 completos y 16 parciales al corte |
+| I-02 | 6/6 | Local, Heidy |
+| API producción | 6/6 | Daniel |
+| Web producción | 13/13 | Heidy |
+| Expo Go producción | 10/10 | Heidy; no sustituye QA APK |
 
-Las comprobaciones históricas no se suman como
-casos independientes de la matriz final de 22 pruebas.
+Los resultados anteriores corresponden a etapas
+diferentes y no se suman como casos independientes
+de la matriz final de 22 pruebas.
 
-## 5. Validación de API por Daniel
+## 5. Validación API de producción — Daniel
 
-- Render: LIVE.
+- Plataforma: Render.
+- Estado reportado: LIVE.
 - SHA desplegado: 8b6b69e.
-- URL base: sin cambios.
-- Auto-Deploy: OFF.
+- Auto-Deploy reportado: OFF.
 - Incidencias reportadas: ninguna.
 
 | Caso | Resultado reportado |
@@ -231,75 +250,144 @@ casos independientes de la matriz final de 22 pruebas.
 | Perfil público y privacidad | PASA |
 | Lugares y alertas | PASA |
 
-Datos reportados al momento de la validación:
+Datos observados durante la validación:
 
 - 6 mascotas semilla.
-- 3 registros de historial.
+- 3 registros médicos dentro del alcance de la consulta.
 - 13 lugares.
 - 6 alertas.
 
-Los conteos representan el estado observado por
-Daniel durante su validación y pueden variar debido
-a recursos QA o recreación de la base de datos.
+Estos conteos corresponden al momento de ejecución
+y pueden cambiar debido a operaciones QA o a la
+recreación de la base de datos.
+
+No se interpretan los tres registros médicos como
+un conteo global confirmado.
 
 ## 6. Dispositivos Android
 
-| Dispositivo | Modelo | Android | Red | Instalación |
-|---|---|---|---|---|
-| A | Pendiente de documentar | Pendiente | Pendiente | Pendiente |
-| B | Pendiente de documentar | Pendiente | Pendiente | Pendiente |
+| Dato | Dispositivo A | Dispositivo B |
+|---|---|---|
+| Ejecutor | Soledad Vásquez | Soledad Viscarra |
+| Marca y modelo | Samsung Galaxy A56 5G | HONOR BRP-NX3 |
+| Código de modelo | SM-A566E/DS | BRP-NX3 |
+| Sistema operativo | Android 16 | Android 16 |
+| Interfaz | One UI 8.5 | MagicOS 10.0 |
+| Parche de seguridad | 05/09/2026 | 01/11/2026 |
+| Fecha de QA | 09/12/2026 | 09/12/2026 |
+| Hora de QA | No registrada | No registrada |
+| Red | Wi-Fi y datos móviles | Wi-Fi |
+| Instalación | Nueva | Nueva |
+| Versión APK | 1.1.0 | 1.1.0 |
+| versionCode según EAS | 2 | 2 |
+| Evidencia técnica | Capturas del sistema compartidas | Capturas del sistema compartidas |
+| Resultado funcional reportado | PASA | PASA |
 
-Fecha: 09/12/2026.
+La validación se realizó en dos dispositivos
+Android físicos.
 
-Versión APK: 1.1.0 / versionCode 2.
+Se reportó funcionamiento mediante datos móviles
+en el dispositivo A y mediante Wi-Fi en B.
+
+La información técnica de ambos equipos fue
+respaldada mediante capturas de Ajustes.
+
+La ejecución complementaria A17 se registró
+mediante las subcomprobaciones B1-B7.
+
+No se incluyen IMEI, números de serie ni otros
+identificadores privados de los dispositivos.
 
 ## 7. Matriz QA APK instalada
 
-Resultados funcionales reportados por Soledad.
+Fecha de ejecución: 09/12/2026.
+
+Los resultados A01-A16 conservan el reporte
+funcional inicial de Soledad Vásquez.
+
+A17 incorpora la validación complementaria
+en el dispositivo HONOR.
 
 | ID | Entorno | Acción | Esperado | Obtenido reportado | Estado | Evidencia |
 |---|---|---|---|---|---|---|
-| A01 | APK A | Instalar y abrir | APK independiente | Funcionamiento confirmado | PASA | Por referenciar |
-| A02 | APK A | Identidad visual | Nombre, logo y versión correctos | Validación reportada | PASA | Por referenciar |
-| A03 | APK A | Login Demo | Sesión y tutor correctos | Login confirmado | PASA | Reporte de ejecución |
-| A04 | APK A | Mascotas semilla | Consulta correcta | Validación reportada | PASA | Por referenciar |
-| A05 | APK A | Crear y editar mascota | Cambios guardados | Funcionamiento confirmado | PASA | Por referenciar |
-| A06 | APK A | Cámara y galería | Gestionar fotos y permisos | Validación reportada | PASA | Por referenciar |
-| A07 | APK A | Carnet y PNG | Exportación legible | Validación reportada | PASA | Por referenciar |
-| A08 | APK/Web | Escáner QR | Perfil correcto y rechazo de QR inválido | Validación reportada | PASA | Por referenciar |
-| A09 | APK/Web | Privacidad | Respetar consentimiento | Validación reportada | PASA | Por referenciar |
-| A10 | APK A | Contacto autorizado | Preparar acciones y GPS | Validación reportada | PASA | Por referenciar |
-| A11 | APK/Web | Historial médico | Gestión y consulta compartida | Validación reportada | PASA | Por referenciar |
-| A12 | APK/Web | Pérdida y resolución | Actualización de estado | Validación reportada | PASA | Por referenciar |
-| A13 | APK A | Mapa y GPS | Ubicación, filtros y permisos | Validación reportada | PASA | Por referenciar |
-| A14 | APK/Web | Cruce de datos | Crear en móvil y editar en web | Integración aprobada según reporte | PASA | Por referenciar |
-| A15 | APK A | Sesión y logout | Persistencia y cierre correcto | Validación reportada | PASA | Por referenciar |
-| A16 | APK A | Datos móviles | Acceso sin servidor local | Validación reportada | PASA | Por referenciar |
-| A17 | APK B | Segundo Android | Instalar y consultar | Validación reportada | PASA | Datos del dispositivo pendientes |
+| A01 | APK A | Instalar y abrir | APK independiente | Aplicación instalada y operativa | PASA | E01 |
+| A02 | APK A | Identidad visual | Nombre, logo y versión correctos | Validación satisfactoria reportada | PASA | E01 |
+| A03 | APK A | Login Demo | Sesión y tutor correctos | Login confirmado | PASA | E01 |
+| A04 | APK A | Mascotas | Consulta de recursos propios | Consulta satisfactoria reportada | PASA | E01 |
+| A05 | APK A | Crear y editar mascota | Cambios guardados | Registro y edición reportados como correctos | PASA | E01 |
+| A06 | APK A | Cámara y galería | Gestionar fotos y permisos | Validación satisfactoria reportada | PASA | E01 |
+| A07 | APK A | Carnet y PNG | Exportación legible | Validación satisfactoria reportada | PASA | E01 |
+| A08 | APK/Web | Escáner QR | Perfil correcto y manejo de QR inválido | Flujo QR reportado como satisfactorio; sin detalle individual del rechazo | PASA | E01 |
+| A09 | APK/Web | Privacidad | Respetar consentimiento | Validación satisfactoria reportada | PASA | E01 |
+| A10 | APK A | Contacto autorizado | Preparar acciones y GPS | Validación funcional reportada, sin acreditar comunicaciones reales | PASA | E01 |
+| A11 | APK/Web | Historial médico | Gestión y consulta compartida | Funcionamiento reportado | PASA | E01 |
+| A12 | APK/Web | Pérdida y resolución | Actualización de estado | Validación satisfactoria reportada | PASA | E01 |
+| A13 | APK A | Mapa y GPS | Ubicación, filtros y permisos | Validación satisfactoria reportada | PASA | E01 |
+| A14 | APK/Web | Cruce de datos | Crear en móvil y editar en web | Integración aprobada según reporte | PASA | E01 |
+| A15 | APK A | Sesión y logout | Persistencia y cierre correcto | Validación satisfactoria reportada | PASA | E01 |
+| A16 | APK A | Datos móviles | Acceso sin servidor local | Funcionamiento con datos móviles reportado | PASA | E01 |
+| A17 | APK B | Segundo Android, B1-B7 | APK independiente y funciones básicas correctas | Siete subcomprobaciones satisfactorias reportadas | PASA | E02 y E03 |
 
-### Resultado APK reportado
+### A17 — Validación del segundo Android
 
-- PASA: 17.
-- FALLA: 0.
-- LIMITACIÓN: 0.
-- PENDIENTE funcional reportado: 0.
+Dispositivo: HONOR BRP-NX3.
 
-Total reportado: 17/17.
+Android: 16.
 
-## 8. Comprobación independiente de servicios públicos
+Ejecutor: Soledad Viscarra.
+
+Fecha: 09/12/2026.
+
+Conexión: Wi-Fi.
+
+Instalación nueva de APK v1.1.0.
+
+| Subcaso | Comprobación | Resultado reportado |
+|---|---|---|
+| B1 | Instalación de APK oficial y versión 1.1.0 | PASA |
+| B2 | Apertura sin Expo Go, Metro ni servidor local | PASA |
+| B3 | Inicio de sesión y conexión de red | PASA |
+| B4 | Consulta de mascotas e historial médico | PASA |
+| B5 | Carnet y QR que abre perfil HTTPS correcto | PASA |
+| B6 | Mapa, GPS, alertas, persistencia y cierre de sesión | PASA |
+| B7 | Sincronización entre web y segundo Android | PASA |
+
+Durante la comprobación complementaria se registró
+una cuenta y una mascota, se utilizó el flujo
+de reporte de pérdida, se accedió a WhatsApp y
+se comprobaron carnet, QR e historial médico.
+
+El resultado fue comunicado por Soledad Vásquez.
+
+Las siete subcomprobaciones pertenecen a A17 y
+no incrementan el total de casos de la matriz.
+
+### Resultado APK
+
+| Estado | Casos |
+|---|---:|
+| PASA reportado | 17 |
+| FALLA | 0 |
+| PARCIAL | 0 |
+| LIMITACIÓN | 0 |
+| PENDIENTE | 0 |
+| Total | 17 |
+
+Resultado funcional reportado: 17/17.
+
+## 8. Comprobaciones de servicios públicos
 
 | ID | Entorno | Acción | Esperado | Obtenido | Estado | Evidencia |
 |---|---|---|---|---|---|---|
-| S01 | API producción | GET /api/health | HTTP 200 | HTTP 200, status ok | PASA | Salida PowerShell |
-| S02 | API producción | GET /api/mascotas sin token | HTTP 401 | HTTP 401 | PASA | Salida PowerShell |
-| S03 | Web/otra red | Login, PDF y QR | Acceso y PDF correcto | Validación reportada | PASA | Por referenciar |
-| S04 | Web HTTPS | GPS | Ubicación sin excepciones de seguridad | Validación reportada | PASA | Por referenciar |
-| S05 | Web/API | Aislamiento entre cuentas QA | Recursos privados protegidos | Aprobación funcional reportada | PASA reportado | Detalle HTTP pendiente de documentar |
+| S01 | API producción | GET /api/health | HTTP 200 | HTTP 200, status ok | PASA | E04 |
+| S02 | API producción | GET /api/mascotas sin token | HTTP 401 | HTTP 401 | PASA | E05 |
+| S03 | Web/otra red | Login, PDF y QR | Acceso, exportación y QR público | Validación funcional reportada | PASA | E06 |
+| S04 | Web HTTPS | GPS | Ubicación con permiso normal | Validación funcional reportada | PASA | E07 |
+| S05 | Web/API HTTPS | Aislamiento y propiedad | Recursos privados protegidos y edición restringida | Consultas y permisos correctos; PUT ajeno no ejecutado | PARCIAL | E08 y E09 |
 
-### Evidencia S01
+### S01 — Evidencia de disponibilidad
 
-Fecha: miércoles, 9 de diciembre de 2026.
-
+Fecha: 09/12/2026.
 Hora local: 09:52:32.
 
 ```text
@@ -307,69 +395,279 @@ HTTP 200
 {"status":"ok"}
 ```
 
-### Evidencia S02
+Revalidación:
 
-Solicitud sin token de autenticación.
+Fecha: 09/12/2026.
+Hora local: 22:30:24.
+
+```text
+status : ok
+```
+
+Fuente: salida de Windows PowerShell.
+
+### S02 — Evidencia de protección sin sesión
 
 ```text
 GET /api/mascotas
 HTTP 401
 ```
 
-### Resultado servicios públicos reportado
+Resultado: PASA.
 
-- PASA reportado: 5.
-- FALLA reportada: 0.
-- LIMITACIÓN reportada: 0.
-- PENDIENTE funcional reportado: 0.
+La solicitud se realizó sin token de autenticación.
 
-Total reportado: 5/5.
+### S03 y S04
 
-Para considerar cerrado S05 se debe adjuntar el
-detalle de la comprobación HTTP sobre recursos QA
-propios o documentar expresamente su ausencia.
+Los resultados se conservan como satisfactorios
+según el reporte funcional de Soledad.
+
+No se atribuyen códigos HTTP adicionales ni
+archivos individuales que no se hayan incorporado.
+
+### S05 — Aislamiento y propiedad de recursos
+
+Fecha: 09/12/2026.
+
+Responsable: Soledad Vásquez.
+
+Entorno: API pública HTTPS.
+
+Herramienta: Windows PowerShell.
+
+Se utilizaron dos sesiones autenticadas distintas.
+
+La mascota temporal QA-A-Coco fue registrada
+desde el HONOR y se identificó como propiedad
+de la sesión B en PowerShell.
+
+El nombre del recurso y su ID corresponden
+exclusivamente a datos ficticios de QA.
+
+| Recurso | ID interno |
+|---|---|
+| Mascota QA-A-Coco | 9 |
+| Alerta de adopción QA | 9 |
+
+Los identificadores de mascota y alerta
+corresponden a recursos independientes.
+
+### Validación visual previa
+
+| Comprobación | Resultado reportado |
+|---|---|
+| Inicio de sesión de segunda cuenta | PASA |
+| Mascota privada ausente del listado ajeno | PASA |
+| Alerta comunitaria visible | PASA |
+| Ausencia de controles de edición ajenos | PASA |
+| Propietario conserva recursos y permisos | PASA |
+
+### Resultados HTTP observados
+
+| Comprobación | Esperado | Obtenido | Estado |
+|---|---|---|---|
+| Sesiones independientes | OK | OK | PASA |
+| Listado ajeno contiene mascota QA | False | False | PASA |
+| Consulta propia | HTTP 200 | HTTP 200 | PASA |
+| Consulta ajena | HTTP 404 | HTTP 404 | PASA |
+| Alerta comunitaria visible | True | True | PASA |
+| Propietario puede editar | True | True | PASA |
+| Otra cuenta puede editar | False | False | PASA |
+
+Registro textual consolidado:
+
+```text
+Dos sesiones independientes: OK
+
+Propietario de QA-A-Coco: Cuenta B
+ID mascota QA: 9
+
+S05 listado ajeno contiene mascota QA: False
+S05 consulta propia: 200
+S05 consulta ajena: 404
+
+ID de la alerta QA: 9
+Alerta QA propia identificada: OK
+
+S05 alerta comunitaria visible: True
+S05 propietario puede editar: True
+S05 otra cuenta puede editar: False
+```
+
+### Cierre de sesiones temporales
+
+Fecha: 09/12/2026.
+Hora local: 23:52:06.
+
+```text
+Sesiones QA cerradas
+```
+
+Se ejecutaron las dos solicitudes de logout
+sin errores visibles en la salida compartida.
+
+Las variables de autenticación fueron retiradas
+de la sesión de PowerShell.
+
+### Alcance y observaciones
+
+Durante la preparación se observaron respuestas
+HTTP 401 al intentar autenticar una cuenta anterior.
+
+Se continuó con una nueva cuenta de QA y se
+confirmaron dos sesiones independientes válidas.
+
+La consulta de alerta realizada inicialmente sin
+ID no constituye evidencia de autorización.
+Se descartó y se utilizó la consulta posterior
+al recurso QA identificado correctamente.
+
+Las pruebas ejecutadas confirman:
+
+- Aislamiento del listado de mascotas.
+- Acceso permitido al propietario.
+- Consulta privada ajena rechazada mediante HTTP 404.
+- Visibilidad de la alerta comunitaria.
+- Diferenciación del permiso canEdit.
+
+No se ejecutó un PUT ajeno para comprobar
+el rechazo de escritura en el servidor.
+
+No se afirma haber validado esa operación.
+
+Tampoco se confirma que las dos sesiones finales
+pertenecieran exclusivamente a cuentas dedicadas
+a QA; debe aclararse si se reutilizó Demo.
+
+Resultado de las comprobaciones ejecutadas:
+SATISFACTORIO.
+
+Estado conservador del caso completo:
+PARCIAL de alcance, sin fallo de aislamiento observado.
+
+La aceptación definitiva de este alcance corresponde
+a Heidy y al equipo.
+
+### Resultado de servicios públicos
+
+| Estado | Casos |
+|---|---:|
+| PASA | 4 |
+| FALLA | 0 |
+| PARCIAL | 1 |
+| LIMITACIÓN | 0 |
+| PENDIENTE | 0 |
+| Total | 5 |
 
 ## 9. Resumen general
 
-| Bloque | Casos | PASA reportado |
-|---|---:|---:|
-| APK Android | 17 | 17 |
-| Servicios públicos | 5 | 5 |
-| Total | 22 | 22 |
+| Bloque | Total | PASA | FALLA | PARCIAL | LIMITACIÓN | PENDIENTE |
+|---|---:|---:|---:|---:|---:|---:|
+| APK Android | 17 | 17 | 0 | 0 | 0 | 0 |
+| Servicios públicos | 5 | 4 | 0 | 1 | 0 | 0 |
+| Total | 22 | 21 | 0 | 1 | 0 | 0 |
 
-El resultado funcional reportado es de 22/22.
-La revisión documental de las evidencias y los
-datos de los dispositivos continúa pendiente.
+La APK presenta 17/17 resultados satisfactorios
+reportados.
+
+A17 fue ejecutada en el segundo dispositivo
+y las siete subcomprobaciones fueron reportadas
+como PASA.
+
+S05 cuenta con evidencia textual de aislamiento
+de lectura y propiedad declarada de alertas.
+
+El resultado de S05 permanece parcial de alcance
+hasta la aceptación del equipo.
+
+No se reportaron fallos funcionales en la matriz
+final de las comprobaciones evaluadas.
 
 ## 10. Incidencias y limitaciones
 
-No se reportaron fallos funcionales en la matriz
-final presentada por Soledad.
+### Observaciones de QA
 
-Limitaciones conocidas del producto:
+- Incidencia inicial de autenticación HTTP 401.
+- Continuación de S05 con una nueva cuenta QA.
+- Consulta inicial de alerta sin ID descartada.
+- Consulta correcta posterior con ID confirmado.
+- Escritura HTTP ajena no ejecutada.
+- Respaldos históricos individuales incompletos.
 
-- Almacenamiento SQLite efímero en Render Free.
-- Posible pérdida de datos y sesiones por reinicios.
-- Arranque en frío del servicio.
-- Recuperación por correo sin proveedor de envío.
-- Sincronización por actualización o reconsulta.
-- Advertencia de tamaño de bundle web.
-- Auditoría móvil previa con 3 vulnerabilidades
-  moderadas en dependencias transitivas de Expo.
+Estas observaciones se distinguen de las
+limitaciones permanentes del producto.
+
+### Limitaciones del producto
+
+- SQLite efímera en Render Free.
+- Posible pérdida de datos, sesiones y UUID.
+- Arranques en frío.
+- Recuperación por correo sin proveedor.
+- Sincronización mediante reconsulta.
+- Advertencia de bundle web superior a 500 kB.
+- Tres vulnerabilidades moderadas reportadas
+  en dependencias transitivas de Expo.
+- HTTP local permitido para desarrollo;
+  producción mediante HTTPS.
+
+Referencias de auditoría:
+
+- GHSA-g3hv-75wg-m249.
+- GHSA-c859-jr93-m5j4.
 
 No aplicar correcciones automáticas que alteren
-las dependencias o el producto compilado durante
-el cierre documental.
+las dependencias ni el producto compilado.
 
-## 11. Evidencia y referencias
+## 11. Índice de evidencias
+
+| Ref. | Casos | Fuente disponible | Fecha / responsable | Alcance |
+|---|---|---|---|---|
+| E01 | A01-A16 | Reporte funcional inicial | 09/12/2026, Soledad Vásquez | Evidencia individual histórica no conservada en esta matriz |
+| E02 | A17 | Capturas del sistema Samsung y HONOR compartidas | 09/12/2026 | Identificación técnica de dispositivos |
+| E03 | A17, B1-B7 | Registro escrito de resultados | 09/12/2026, Soledad Viscarra; consolidado por Soledad Vásquez | Siete subcomprobaciones satisfactorias reportadas |
+| E04 | S01 | Registro PowerShell incluido en sección 8 | 09/12/2026, Soledad Vásquez | HTTP 200 y revalidación health |
+| E05 | S02 | Registro PowerShell incluido en sección 8 | 09/12/2026, Soledad Vásquez | HTTP 401 sin token |
+| E06 | S03 | Reporte funcional | 09/12/2026, Soledad Vásquez | Login, PDF y QR; respaldo individual no incorporado |
+| E07 | S04 | Reporte funcional | 09/12/2026, Soledad Vásquez | GPS HTTPS; respaldo individual no incorporado |
+| E08 | S05 | Resultados PowerShell transcritos en sección 8 | 09/12/2026, Soledad Vásquez | Aislamiento y permisos |
+| E09 | S05 | Registro de cierre de sesiones | 09/12/2026, 23:52:06 | Logout sin errores visibles |
+
+Las referencias E01-E09 identifican fuentes
+documentales, no nombres de archivos inexistentes.
+
+Las capturas que se adjunten posteriormente deben
+ocultar IMEI, números de serie, credenciales,
+tokens, teléfonos y ubicaciones privadas.
+
+### Documentos relacionados
 
 - [QA APK Soledad](https://github.com/heycamQC/petpass-movil/blob/main/docs/ecm/PARTE7_QA_APK_SOLEDAD.md).
 - [Integración I-02](docs/ecm/INTEGRACION_I02.md).
 - [Arquitectura ECM](docs/ecm/ARQUITECTURA_ECM.md).
-- [Cierre final](docs/ecm/PARTE7_CIERRE_FINAL.md).
+- [Cierre final ECM](docs/ecm/PARTE7_CIERRE_FINAL.md).
 
-No publicar contraseñas, tokens, números personales,
-ubicaciones privadas ni datos de terceros.
+## 12. Estado de aceptación
 
-El cierre definitivo requiere revisión de evidencias,
-aprobación del equipo y verificación de tags.
+La matriz consolida los resultados disponibles
+del QA ECM sobre el producto publicado.
+
+El cierre definitivo requiere la revisión del
+alcance de S05, evidencias, aprobación de los PR
+y verificación de tags y Releases.
+
+---
+
+# Archivo histórico de pruebas — EC4
+
+Los resultados siguientes corresponden a las
+verificaciones anteriores de EC4 y se conservan
+como evidencia histórica.
+
+No sustituyen la matriz ECM ni sus versiones
+evaluadas.
+
+Los casos P01-P12 de EC4 no se suman a los
+22 casos de QA final ECM.
+
+---
+
