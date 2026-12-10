@@ -1,0 +1,6 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.45", fontname="DejaVu Sans", labelloc="t", fontsize=18]; node [shape=box, style="rounded,filled", fillcolor="#FAF7EF", color="#5E5A57", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"]; edge [color="#5E5A57", fontname="DejaVu Sans", fontsize=10, arrowsize=0.7];
+rankdir=LR; label="SQLite | Tablas y relaciones (campos seleccionados)"; node [shape=record,style=filled,fontsize=11];
+ users [label="{users|PK id\lemail UNIQUE\lpasswordHash\lshareName, sharePhone\l}",fillcolor="#E6EDDB"]; sessions [label="{sessions|PK tokenHash\lFK userId NOT NULL\lexpiresAt, createdAt\l}"]; pets [label="{pets|PK id\lFK ownerId (nullable)\lpublicId UNIQUE (índice)\lname, species, status\l}",fillcolor="#DCE7F4"]; records [label="{medical_records|PK id\lFK petId NOT NULL\ltype, title, date, nextDate\l}"]; alerts [label="{alerts|PK id\lFK authorId (nullable)\lFK petId (nullable)\ltype, zone, status, contact\l}",fillcolor="#FBE8DF"]; places [label="{places|PK id\lcategory, type, name\llatitude, longitude, verified\l}"]; mig [label="{ecm_migrations|PK name\l}"];
+ users -> sessions [label="1 : 0..N\nCASCADE"]; users -> pets [label="0..1 : 0..N"]; users -> alerts [label="0..1 : 0..N"]; pets -> records [label="1 : 0..N\nCASCADE"]; pets -> alerts [label="0..1 : 0..N\nSET NULL"]; {rank=same; places; mig;}
+}
